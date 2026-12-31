@@ -8,10 +8,16 @@ if [[ -n ${AGRAG_INSTANCE:-} ]]; then
   [[ "$AGRAG_INSTANCE" =~ ^[a-z][a-z0-9_-]{0,31}$ ]] || exit 2
   state="$state/$AGRAG_INSTANCE"
 fi
+[[ ! -L .runtime && ! -L "$state" && ! -L "$state/stack.env" ]] || {
+  echo "Refusing linked runtime or settings" >&2
+  exit 1
+}
 export AGR_RUNTIME="./$state"
 if [[ ${1:-} == init ]]; then
   mkdir -p "$state"
+  [[ -O "$state" ]] || { echo "Runtime must belong to the current user" >&2; exit 1; }
   [[ ! -e "$state/stack.env" ]] || { echo "Existing runtime. Use status or up." >&2; exit 1; }
+  chmod 700 "$state"
   python3 deploy/init.py
   exit
 fi

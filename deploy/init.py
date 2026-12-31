@@ -5,9 +5,14 @@ import secrets
 import shutil
 
 root = Path(os.environ.get("AGR_RUNTIME", ".runtime"))
+if any((root / name).is_symlink() for name in ("kag.properties", "zz-bootstrap.sql", "stack.env")):
+    raise SystemExit("Refusing linked configuration files")
 binary = Path(shutil.which("ollama") or "/missing").resolve()
 dist = Path(os.environ.get("AGRAG_DIST", binary.parent.parent))
 models = Path(os.environ.get("AGRAG_MODELS", Path.home() / ".ollama/models")).resolve()
+if any(p in (Path("/"), Path.home().resolve()) or any(c in str(p) for c in ("'", "\n", "\r", ":", ","))
+       for p in (dist.resolve(), models)):
+    raise SystemExit("Use dedicated Ollama directories without quotes or path separators")
 if not (dist / "bin/ollama").is_file() or not (dist / "lib/ollama").is_dir():
     raise SystemExit("Set AGRAG_DIST to an Ollama Linux distribution directory")
 for tag in ["qwen3.5/9b-q4_K_M", "qwen3-embedding/0.6b"]:

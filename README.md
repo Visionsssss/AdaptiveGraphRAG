@@ -1,14 +1,36 @@
 # AdaptiveGraphRAG
 
-[中文说明](README.zh-CN.md) · [Integration guide](docs/integration.md) · [Benchmark report (Chinese)](benchmarks/report.zh-CN.md)
+**v0.1.0-rc.1 · Local release candidate**　[中文](README.zh-CN.md) · [Setup](docs/quickstart.md) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-Experimental retrieval patches for [OpenSPG/KAG](https://github.com/OpenSPG/KAG) on Neo4j 5. The planner chooses which graph retrievers to run, checks directed paths against the proposing branch's results, and keeps document retrieval for citations.
+Build a graph from local files and trace how an answer connects two documents. AdaptiveGraphRAG selects retrieval branches in OpenSPG/KAG, checks directed paths in Neo4j 5 and shows the retrieved passages alongside the answer.
+
+![The harbor demo links a ship to a port district through its dock, with both source documents visible](docs/assets/harbor.png)
 
 ## First launch
 
-On Linux x86-64 with Python 3.10+, Bash, local Docker Compose v2 and an Ollama Linux distribution, run `./start doctor` to check prerequisites. Run `./start` with cached models or `./start --download-models` to allow downloading missing weights into a private instance. Open http://127.0.0.1:8765 and try the first suggested question in **harbor**. Press Ctrl+C, then run `./start stop` to stop the containers. See [first-run options and troubleshooting (Chinese)](docs/quickstart.md).
+Use Linux x86-64, Python 3.10+, Bash, local Docker Compose v2 and a Linux Ollama distribution. With both models cached, run the commands below. To fetch missing weights, replace the second command with `./start --download-models`.
 
-For example, answering “Which service station covers the campus hosting this sensor?” requires tracing the sensor to a rack, room and campus, then following a service relationship in reverse. A partial match from each of two branches cannot certify the whole path.
+```bash
+./start doctor
+./start
+```
+
+Open the [local console](http://127.0.0.1:8765). In **harbor**, click the first Chinese question and send it. The answer should connect the ship to the port district through the dock and cite both documents. Press Ctrl+C, then run `./start stop`. Use only on a trusted single-user machine.
+
+## From files to answers
+
+```mermaid
+flowchart LR
+  A[Files and scans] --> B[Parsing and optional OCR]
+  B --> C[Extraction and embedding]
+  C --> D[(Neo4j graph and chunks)]
+  E[Question] --> F[KAG retrieval planner]
+  D --> F
+  F --> G[Path checks and document retrieval]
+  G --> H[Local answer and sources]
+```
+
+[Integration](docs/integration.md) · [Licensing](docs/licenses.md) · [Release checks](docs/release.md)
 
 ## Local web console
 

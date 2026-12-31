@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from threading import Lock, Thread
+from threading import BoundedSemaphore, Lock, Thread
 import time
 
 from readers import FORMATS, MAX_BYTES
@@ -20,6 +20,7 @@ WEB = ROOT / "web"
 STATE = ROOT / os.environ.get("AGR_RUNTIME", ".runtime")
 PREFS = STATE / "web-config.json"
 LOCK = Lock()
+UPLOAD = BoundedSemaphore(1)
 JOB = {}
 ASSETS = {"/": ("index.html", "text/html"), "/ui.js": ("ui.js", "application/javascript"),
           "/ui.css": ("ui.css", "text/css")}
@@ -68,6 +69,8 @@ def save_files(folder, files):
     require(isinstance(files, list) and 1 <= len(files) <= 32, "请选择 1 至 32 个文件。")
     paths, size = [], 0
     for item in files:
+        require(isinstance(item, dict) and isinstance(item.get("name"), str)
+                and isinstance(item.get("data"), str), "无效文件。")
         name = item["name"]
         require(name == Path(name).name and name.isprintable() and len(name.encode()) <= 240
                 and not name.startswith(".") and not any(x in name for x in "/\\")
@@ -135,12 +138,18 @@ def dispatch(action, data):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 30
+    server_version = "AdaptiveGraphRAG"
+    sys_version = ""
+
     def send(self, status, raw, mime="application/json"):
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
@@ -157,16 +166,29 @@ class Handler(BaseHTTPRequestHandler):
                 self.headers.get_content_type() != "application/json" or
                 not self.path.startswith("/api/")):
             return self.send(403, b"{}")
+        upload = self.path == "/api/import"
+        if upload and not UPLOAD.acquire(blocking=False):
+            return self.send(409, b'{"error":"Upload in progress"}')
         try:
+            require(len(self.headers.get_all("Content-Length", [])) == 1
+                    and "Transfer-Encoding" not in self.headers, "无效请求长度。")
             length = int(self.headers["Content-Length"])
-            require(0 < length <= 65 * 1024 * 1024, "请求体过大。")
-            data = json.loads(self.rfile.read(length))
+            limit = 65 * 1024 * 1024 if upload else 16 * 1024
+            require(0 < length <= limit, "请求体过大。")
+            raw = self.rfile.read(length)
+            require(len(raw) == length, "请求不完整。")
+            data = json.loads(raw)
+            del raw
             require(isinstance(data, dict), "无效请求。")
             out = dispatch(self.path[5:], data)
             self.send(200, json.dumps(out, ensure_ascii=False).encode())
-        except (TypeError, KeyError, ValueError, binascii.Error, OSError) as exc:
+        except (TypeError, KeyError, ValueError, RecursionError, binascii.Error, OSError) as exc:
             msg = str(exc) if type(exc) is ValueError else "请求无效或服务不可用。"
             self.send(400, json.dumps({"error": msg}).encode())
+
+        finally:
+            if upload:
+                UPLOAD.release()
 
     def log_message(self, *args):
         pass

@@ -60,6 +60,17 @@ class WebTests(unittest.TestCase):
                 self.assertEqual(request("/api/config", Host="example.org"), 403)
                 self.assertEqual(request("/api/config", **{"Content-Type": "text/plain"}), 403)
                 self.assertEqual(request("/api/ask"), 400)
+                self.assertEqual(request("/api/state", **{"Content-Length": "20000"}), 400)
+                with web.UPLOAD:
+                    self.assertEqual(request("/api/import"), 409)
+                conn = http.client.HTTPConnection(host, port, timeout=3)
+                conn.request("GET", "/")
+                response = conn.getresponse()
+                self.assertEqual(response.status, 200)
+                self.assertNotIn("unsafe-inline", response.getheader("Content-Security-Policy"))
+                self.assertEqual(response.getheader("Referrer-Policy"), "no-referrer")
+                response.read()
+                conn.close()
             finally:
                 server.shutdown()
                 thread.join()

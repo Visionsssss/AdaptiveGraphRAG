@@ -31,7 +31,12 @@ const assert = require("node:assert/strict");
       ["organizer.md","# 赛事公告\n\n湖滨体育中心主办松林杯帆船赛。"]
     ].map(([name,text])=>({name,mimeType:"text/markdown",buffer:Buffer.from(text)})));
     await click("start");await page.waitForSelector("#build");console.log(key);
-    const wait=async()=>{await page.waitForFunction(()=>/已完成|任务失败/.test(document.querySelector("#phase").textContent),null,{timeout:900000});
+    const wait=async()=>{
+      // A prior job may still be visible until the new upload returns its job ID.
+      await page.waitForFunction(expected=>{
+        const phase=document.querySelector("#phase").textContent;
+        return phase.startsWith(expected+"\n") && /已完成|任务失败/.test(phase);
+      },key,{timeout:900000});
       console.log(await page.innerText("#build"));assert.match(await page.innerText("#phase"),/已完成/);};
     await wait();
     await page.waitForSelector(".node");await shot("graph");

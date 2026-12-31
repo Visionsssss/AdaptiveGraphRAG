@@ -1,18 +1,36 @@
 # AdaptiveGraphRAG
 
-[English](README.md) · [接入说明](docs/integration.md) · [实验报告](benchmarks/report.zh-CN.md)
+**v0.1.0-rc.1 · 本地候选版**　[English](README.md) · [首次安装](docs/quickstart.md) · [实验报告](benchmarks/report.zh-CN.md) · [安全说明](SECURITY.md) · [更新记录](CHANGELOG.md)
 
-面向 OpenSPG/KAG 和 Neo4j 5 的实验性检索增强补丁。它根据问题选择图谱检索分支，核验有向关系，并保留文档引用。
+从本地文档构建知识图谱，用 OpenSPG/KAG 和 Neo4j 5 跟踪跨文档问答的检索路径。工作台同时展示回答、关系方向和原文位置。
+
+![两份文档通过青石码头关联，回答指向芦湾港区](docs/assets/harbor.png)
 
 ## 第一次使用
 
-准备 Linux x86-64、Python 3.10+、Bash、本机 Docker Compose v2 和 Ollama Linux 发行包。运行 `./start doctor` 检查依赖。已有模型时执行 `./start`，需要下载模型时执行 `./start --download-models`。打开 http://127.0.0.1:8765 ，在 harbor 示例库中点击首个问题并发送。结束时按 Ctrl+C，再运行 `./start stop`。
+准备 Linux x86-64、Python 3.10+、Bash、本机 Docker Compose v2 和 Ollama Linux 发行包。已缓存两套模型时执行以下命令。需要获取权重时，用 `./start --download-models` 替换第二行。
 
-[首次安装与故障排查](docs/quickstart.md)包含离线启动、OCR、端口和独立实例设置。
+```bash
+./start doctor
+./start
+```
 
-[本地 Web 工作台](docs/web.md)支持上传文档、跟踪构建、交互浏览图谱、配置模型和带检索来源的问答。在已启动的隔离实例下运行 `deploy/stack web 8765`。
+打开 [本机工作台](http://127.0.0.1:8765)，在 harbor 中点击并发送「星澜号停靠的码头位于哪个港区？」。从两份资料应能找到青石码头和芦湾港区。结束时按 Ctrl+C，再运行 `./start stop`。工作台仅供可信本机单用户使用。
 
-[本地 OCR 指南](docs/ocr.md)提供扫描件与图片的离线安装和问答示例。首次使用在启动实例前运行 `deploy/stack ocr-setup`。
+## 文档如何变成回答
+
+```mermaid
+flowchart LR
+  A[文档与扫描件] --> B[解析与可选 OCR]
+  B --> C[关系抽取与向量化]
+  C --> D[(Neo4j 图谱和片段)]
+  E[提问] --> F[KAG 检索选路]
+  D --> F
+  F --> G[有向路径核验和文档检索]
+  G --> H[本地生成与来源展示]
+```
+
+[工作台操作](docs/web.md) · [本地 OCR](docs/ocr.md) · [接入指南](docs/integration.md) · [许可证核查](docs/licenses.md) · [发布检查单](docs/release.md)
 
 ## 自动导入 Markdown、PDF、图片和 Word
 
