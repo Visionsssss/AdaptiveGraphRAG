@@ -4,6 +4,10 @@
 
 Experimental retrieval patches for [OpenSPG/KAG](https://github.com/OpenSPG/KAG) on Neo4j 5. The planner chooses which graph retrievers to run, checks directed paths against the proposing branch's results, and keeps document retrieval for citations.
 
+## First launch
+
+On Linux x86-64 with Python 3.10+, Bash, local Docker Compose v2 and an Ollama Linux distribution, run `./start doctor` to check prerequisites. Run `./start` with cached models or `./start --download-models` to allow downloading missing weights into a private instance. Open http://127.0.0.1:8765 and try the first suggested question in **harbor**. Press Ctrl+C, then run `./start stop` to stop the containers. See [first-run options and troubleshooting (Chinese)](docs/quickstart.md).
+
 For example, answering “Which service station covers the campus hosting this sensor?” requires tracing the sensor to a rack, room and campus, then following a service relationship in reverse. A partial match from each of two branches cannot certify the whole path.
 
 ## Local web console

@@ -4,6 +4,12 @@
 
 面向 OpenSPG/KAG 和 Neo4j 5 的实验性检索增强补丁。它根据问题选择图谱检索分支，核验有向关系，并保留文档引用。
 
+## 第一次使用
+
+准备 Linux x86-64、Python 3.10+、Bash、本机 Docker Compose v2 和 Ollama Linux 发行包。运行 `./start doctor` 检查依赖。已有模型时执行 `./start`，需要下载模型时执行 `./start --download-models`。打开 http://127.0.0.1:8765 ，在 harbor 示例库中点击首个问题并发送。结束时按 Ctrl+C，再运行 `./start stop`。
+
+[首次安装与故障排查](docs/quickstart.md)包含离线启动、OCR、端口和独立实例设置。
+
 [本地 Web 工作台](docs/web.md)支持上传文档、跟踪构建、交互浏览图谱、配置模型和带检索来源的问答。在已启动的隔离实例下运行 `deploy/stack web 8765`。
 
 [本地 OCR 指南](docs/ocr.md)提供扫描件与图片的离线安装和问答示例。首次使用在启动实例前运行 `deploy/stack ocr-setup`。

@@ -35,6 +35,10 @@ case ${1:-} in
     python3 deploy/audit.py "${project:1}"
     exec python3 -B deploy/web_server.py "${2:-8765}"
     ;;
+  warmup)
+    python3 deploy/audit.py "${project:1}" >&2
+    dc exec -T server python3 /demo/warmup.py
+    ;;
   inventory)
     python3 deploy/audit.py "${project:1}" >&2
     dc exec -T server python3 /demo/inventory.py
@@ -85,5 +89,5 @@ case ${1:-} in
       mc cat demo/agrag/operations.md
     ' < examples/operations.md | dc exec -T server python3 -u /demo/run.py "$mode" "$@"
     ;;
-  *) echo 'init | check | audit | ocr-setup | pull | up | status | web | test | import | inspect | ask | verify | run | stop | destroy' >&2; exit 2 ;;
+  *) echo 'init | check | audit | ocr-setup | pull | up | status | web | warmup | test | import | inspect | ask | verify | run | stop | destroy' >&2; exit 2 ;;
 esac

@@ -169,6 +169,10 @@ function controls(){
   }));
   $("count").textContent=state?.collections.length||0;
 }
+function suggestion(text){
+  const button=btn(text,()=>{$("query").value=text;$("query").focus()});
+  button.append(icon("next"));return button;
+}
 function conversation(){
   const box=$("messages"), history=messages.get(current)||[];
   box.replaceChildren();
@@ -177,10 +181,16 @@ function conversation(){
     intro.append(i,el("h2",current?"想了解什么？":"从一份文档开始"),el("p",current?"根据当前知识库检索关系和原文。可以试试下面的问题。":"正在展示示例图谱。上传你的文档后，就可以在这里提问并查看检索来源。"));
     box.append(intro);
     if(!current)box.append(btn("上传文档并构建",()=>$("create").click(),"upload"));
-    else for(const {triple:[a,p,b]} of graph.relations.slice(0,3)){
-      const q="“"+a+"”与“"+b+"”有什么关系？";
-      const button=btn(q,()=>{$("query").value=q;$("query").focus()});
-      button.append(icon("next"));box.append(button);
+    else {
+      if(current==="harbor" && graph.documents.some(s=>s.startsWith("arrival.md · "))
+         && graph.documents.some(s=>s.startsWith("harbor.md · "))){
+        intro.querySelector("h2").textContent="试试跨文档问答";
+        intro.querySelector("p").textContent="示例库包含靠泊登记和港区名录。点击问题，再发送，看看两份文件如何关联。";
+        box.append(suggestion("星澜号停靠的码头位于哪个港区？"));
+      }
+      for(const {triple:[a,,b]} of graph.relations.slice(0,3)){
+        box.append(suggestion("“"+a+"”与“"+b+"”有什么关系？"));
+      }
     }
   }
   for(const item of history){

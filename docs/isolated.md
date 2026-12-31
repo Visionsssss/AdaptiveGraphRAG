@@ -28,7 +28,7 @@ deploy/stack verify
 
 init 生成随机项目名和三组独立凭据，写到 Git 忽略的 .runtime/。仅初始化一次。不要复制该目录到另一份仓库，也不要共享展开的 Compose 配置或原始服务日志。up 只使用本地镜像，等待服务就绪。audit 校验运行中的五个容器、内网、端口、设备、卷和资源限制。verify 和 run 在执行前也会做这项检查。
 
-test 运行 5 个台账检查和 9 个文档导入检查。参见[本次空库验证记录](verification.md)。
+test 运行台账和文档导入检查。参见[本次空库验证记录](verification.md)。
 
 ## 验证内容
 

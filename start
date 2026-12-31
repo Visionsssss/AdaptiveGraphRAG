@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+command -v python3 >/dev/null && python3 -c 'import sys;sys.exit(sys.version_info < (3,10))' || {
+  echo '需要 Python 3.10 或更新版本，请安装后重试。' >&2
+  exit 1
+}
+exec python3 -B deploy/first_run.py "$@"
