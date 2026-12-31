@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Stop AdaptiveGraphRAG
+Name[zh_CN]=停止 AdaptiveGraphRAG
+Icon=media-playback-stop
+Terminal=true
+Categories=Utility;
+Exec=/bin/bash -c "cd \\"\\$(dirname \\"\\$1\\")\\" && exec ./deploy/desktop-click stop" launcher %k

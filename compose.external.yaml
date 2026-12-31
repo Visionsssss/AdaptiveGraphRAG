@@ -1,0 +1,25 @@
+# Only the connector can reach the host. It accepts requests on a private Unix socket.
+x-bridge: &bridge
+  image: spg-registry.cn-hangzhou.cr.aliyuncs.com/spg/openspg-server@sha256:fe6708deef9ebb8da8da7b1cb643e83b827769a5be8811961311639aa1f2cb88
+  cpus: 0.5
+  mem_limit: 256m
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["./deploy/bridge.py:/bridge.py:ro", "link:/link"]
+services:
+  connector:
+    <<: *bridge
+    network_mode: host
+    entrypoint: ["python3","-B","/bridge.py","host","${AGR_ENDPOINT:?}"]
+    healthcheck:
+      test: ["CMD", "test", "-S", "/link/ollama.sock"]
+      interval: 3s
+      retries: 15
+  models:
+    <<: *bridge
+    depends_on:
+      connector: {condition: service_healthy}
+    entrypoint: ["python3","-B","/bridge.py","internal"]
+volumes:
+  link: {}

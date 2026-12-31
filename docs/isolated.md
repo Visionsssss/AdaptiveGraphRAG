@@ -1,5 +1,7 @@
 # 从空库运行隔离演示
 
+> RC2 桌面版请按[首次安装](quickstart.md)操作，使用 `./start` 或 `./start --ocr`。本文的 deploy/stack 命令仅用于旧版独立实例。桌面版的设置和原始文件包保存在工作台专属卷中。
+
 这条路径面向 Linux x86-64 上的单机验证。它在 Docker 内启动 OpenSPG、MySQL、Neo4j、MinIO 和独立的 Ollama CPU 进程。无需已有知识库、历史应用 ID、宿主机模型服务或 API 密钥。默认使用命令行，容器不向宿主机发布端口。可选的[知识工作台](web.md)由宿主机进程单独监听回环地址。
 
 下文的 run 和 verify 使用固定资产台账。导入其他文件并调用模型抽取关系，请看[通用文档构建](documents.md)。

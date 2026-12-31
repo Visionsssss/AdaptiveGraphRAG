@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Start AdaptiveGraphRAG
+Name[zh_CN]=启动 AdaptiveGraphRAG
+Icon=media-playback-start
+Terminal=true
+Categories=Utility;
+Exec=/bin/bash -c "cd \\"\\$(dirname \\"\\$1\\")\\" && exec ./deploy/desktop-click start" launcher %k

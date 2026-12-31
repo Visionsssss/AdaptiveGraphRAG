@@ -1,6 +1,6 @@
 # AdaptiveGraphRAG
 
-**v0.1.0-rc.1 · 本地候选版**　[English](README.md) · [首次安装](docs/quickstart.md) · [实验报告](benchmarks/report.zh-CN.md) · [安全说明](SECURITY.md) · [更新记录](CHANGELOG.md)
+**v0.1.0-rc.2 · 本地候选版**　[English](README.md) · [首次安装](docs/quickstart.md) · [实验报告](benchmarks/report.zh-CN.md) · [安全说明](SECURITY.md) · [更新记录](CHANGELOG.md)
 
 从本地文档构建知识图谱，用 OpenSPG/KAG 和 Neo4j 5 跟踪跨文档问答的检索路径。工作台同时展示回答、关系方向和原文位置。
 
@@ -8,14 +8,11 @@
 
 ## 第一次使用
 
-准备 Linux x86-64、Python 3.10+、Bash、本机 Docker Compose v2 和 Ollama Linux 发行包。已缓存两套模型时执行以下命令。需要获取权重时，用 `./start --download-models` 替换第二行。
+在 Linux x86-64 上安装并启动本机 Docker Engine 和 Compose v2。解压后双击 **Start.desktop**，或在项目目录运行 `./start`。首次启动自动下载镜像和两个模型，准备示例并请求打开[本机工作台](http://127.0.0.1:8765)。无需另装 Python 或 Ollama。
 
-```bash
-./start doctor
-./start
-```
+选择 **harbor**，发送「星澜号停靠的码头位于哪个港区？」。核对青石码头、芦湾港区及两个文件来源。双击 **Stop.desktop** 或运行 `./stop` 保留数据并停止。仅限可信本机单用户。
 
-打开 [本机工作台](http://127.0.0.1:8765)，在 harbor 中点击并发送「星澜号停靠的码头位于哪个港区？」。从两份资料应能找到青石码头和芦湾港区。结束时按 Ctrl+C，再运行 `./start stop`。工作台仅供可信本机单用户使用。
+已有本机 Ollama？首次运行 `./start --ollama http://127.0.0.1:11434`。详见[安装、模型准备、OCR 与排错](docs/quickstart.md)。
 
 ## 文档如何变成回答
 
@@ -34,7 +31,7 @@ flowchart LR
 
 ## 自动导入 Markdown、PDF、图片和 Word
 
-[文档构建指南](docs/documents.md)介绍如何从自己的文件建库。支持 UTF-8 Markdown、文字或扫描 PDF、图片和 .docx 正文及表格。模型抽取有向关系并保留来源，建库与提问分开运行。下面的命令用于已启动的 documents 实例。
+[文档构建指南](docs/documents.md)介绍如何从自己的文件建库。支持 UTF-8 Markdown、文字或扫描 PDF、图片和 .docx 正文及表格。模型抽取有向关系并保留来源，建库与提问分开运行。普通用户直接在工作台上传。以下 deploy/stack 命令仅用于旧版独立 CLI 实例，与桌面版数据分开。
 
 ```bash
 export AGRAG_INSTANCE=documents
@@ -43,7 +40,7 @@ deploy/stack inspect museum
 deploy/stack ask museum '绯潮螺标本参加的展览由哪家机构主办？该机构的馆长是谁？'
 ```
 
-## 从空库验证完整问答
+## 旧版 CLI 从空库验证完整问答
 
 查看[独立部署指南](docs/isolated.md)。首次使用需准备固定镜像、Linux Ollama 发行包和两个模型。执行 `deploy/stack init` 后，用 `deploy/stack up` 启动五个隔离服务，`deploy/stack verify` 自动导入运维台账并检查四跳关系、纯文档回答和未知设备拒答。完成后用 `deploy/stack stop` 释放计算资源。
 

@@ -12,7 +12,7 @@ import requests
 from neo4j import GraphDatabase
 from knext.project.client import ProjectClient
 
-HOST = "http://127.0.0.1:8887"
+HOST = "http://server:8887" if os.getenv("AGR_DESKTOP") == "1" else "http://127.0.0.1:8887"
 MODELS = "http://models:11434"
 NS = "AgragDemo"
 VECTOR = dict(type="openai", base_url=MODELS + "/v1", api_key="local",

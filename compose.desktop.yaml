@@ -1,0 +1,47 @@
+# Linux Docker entry point. Only the console joins the loopback-published UI bridge.
+services:
+  mysql:
+    extends: {file: compose.isolated.yaml, service: mysql}
+  minio:
+    extends: {file: compose.isolated.yaml, service: minio}
+  neo4j:
+    extends: {file: compose.isolated.yaml, service: neo4j}
+  server:
+    extends: {file: compose.isolated.yaml, service: server}
+  console:
+    extends: {file: compose.patch.yaml, service: server}
+    cpus: 2
+    mem_limit: 3g
+    environment:
+      KAG_PROJECT_HOST_ADDR: http://server:8887
+      AGR_DESKTOP: "1"
+      AGR_RUNTIME: /state
+      AGR_PORT: ${AGR_PORT:-8765}
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./deploy:/demo:ro
+      - ./web:/web:ro
+      - ./examples:/examples:ro
+      - ${AGR_RUNTIME}/packages:/opt/agrag-ocr:ro
+      - workspace:/state
+    networks: [default, ui]
+    ports: ["127.0.0.1:${AGR_PORT:-8765}:8765"]
+    depends_on:
+      server: {condition: service_healthy}
+    entrypoint: ["python3","-B","/demo/web_server.py","8765"]
+    healthcheck:
+      test: ["CMD", "python3", "-B", "/demo/ready.py"]
+      interval: 4s
+      timeout: 5s
+      retries: 25
+    stop_grace_period: 10m
+networks:
+  default: {internal: true}
+  ui: {}
+volumes:
+  db: {}
+  graph: {}
+  graphlogs: {}
+  objects: {}
+  workspace: {}

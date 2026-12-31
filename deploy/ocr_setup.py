@@ -34,6 +34,13 @@ for line in lock.read_text().splitlines():
         sys.exit(f"Checksum mismatch for {spec}")
     (cache / Path(wheel["filename"]).name).write_bytes(data)
 
+if "--in-container" in sys.argv:
+    subprocess.run([sys.executable, "-m", "pip", "install", "--no-cache-dir", "--no-index",
+                    "--no-compile", "--no-deps", "--only-binary=:all:", "--require-hashes",
+                    "--upgrade", "--find-links=" + str(cache), "--target=" + str(packages),
+                    "-r", str(lock)], check=True)
+    sys.exit(0)
+
 image = next(s.split()[1] for s in Path("compose.patch.yaml").read_text().splitlines()
              if s.strip().startswith("image:"))
 import os

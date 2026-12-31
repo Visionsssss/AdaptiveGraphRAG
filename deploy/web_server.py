@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -15,7 +16,8 @@ import time
 from readers import FORMATS, MAX_BYTES
 
 ROOT = Path(__file__).resolve().parents[1]
-STACK = str(ROOT / "deploy/stack")
+DESKTOP = os.getenv("AGR_DESKTOP") == "1"
+STACK = [sys.executable, "-B", str(Path(__file__).with_name("console_task.py"))] if DESKTOP else [str(ROOT / "deploy/stack")]
 WEB = ROOT / "web"
 STATE = ROOT / os.environ.get("AGR_RUNTIME", ".runtime")
 PREFS = STATE / "web-config.json"
@@ -35,9 +37,9 @@ def stack(args, config=None):
     env = os.environ.copy()
     if config:
         env.update(AGR_WEB="1", AGR_CHAT=config["chat"], AGR_TEMP=str(config["temperature"]),
-                   AGR_HOPS=str(config["hops"]))
+                   AGR_HOPS=str(config["hops"]), KAG_GRAPH_MAX_HOPS=str(config["hops"]))
     result = None
-    with subprocess.Popen([STACK, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    with subprocess.Popen([*STACK, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           cwd=ROOT, env=env, text=True) as proc:
         for line in proc.stdout:
             if line.startswith("PROGRESS "):
@@ -203,8 +205,9 @@ if __name__ == "__main__":
             CONFIG = validate_config(json.loads(PREFS.read_text()), INVENTORY)
         except ValueError:
             print("Saved model unavailable. Using local defaults.")
-    httpd = ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), Handler)
-    httpd.address = "127.0.0.1:" + str(httpd.server_port)
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    httpd = ThreadingHTTPServer(("0.0.0.0" if DESKTOP else "127.0.0.1", int(sys.argv[1])), Handler)
+    httpd.address = "127.0.0.1:" + (os.environ["AGR_PORT"] if DESKTOP else str(httpd.server_port))
     print("http://" + httpd.address, flush=True)
     try:
         httpd.serve_forever()

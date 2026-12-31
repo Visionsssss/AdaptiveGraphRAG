@@ -1,6 +1,6 @@
 # 候选版许可与分发范围
 
-本次核对范围为 v0.1.0-rc.1 的源码、示例、截图和实验记录。以下信息用于识别来源及待确认事项，不构成法律意见或再分发授权。
+本次核对范围为 v0.1.0-rc.2 的源码、示例、截图和实验记录。以下信息用于识别来源及待确认事项，不构成法律意见或再分发授权。
 
 ## 随仓库提供
 
@@ -18,6 +18,8 @@
 示例为虚构业务资料，工作台截图仅展示 harbor 示例。实验记录为整理后的指标和案例。未经权利人确认，不应将本清单视为对原创代码、样例、嵌入字体、截图或数据的权属保证。
 
 ## 由使用者另行取得
+
+- RC2 托管模式使用 [Ollama 官方镜像](https://hub.docker.com/r/ollama/ollama)，实测版本 0.40.25。镜像摘要见 compose.managed.yaml，模型快照摘要见 deploy/weights.py。源码包不包含镜像或模型。
 
 - [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) 和 [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) 的官方模型卡标注 Apache-2.0。使用的 Ollama 标签和量化产物需按实际来源复核。仓库不携带权重或 Ollama 二进制。
 - Compose 引用固定摘要的 OpenSPG server、MySQL、Neo4j、MinIO 镜像。镜像内部组件与运行依赖不随源码包提供。变更分发方式、托管方式或打包镜像前，应分别核查对应版本的条款及源代码提供义务。

@@ -1,9 +1,202 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+# Linux desktop launcher. Python runs only inside the pinned Docker images.
+set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
-command -v python3 >/dev/null && python3 -c 'import sys;sys.exit(sys.version_info < (3,10))' || {
-  echo '需要 Python 3.10 或更新版本，请安装后重试。' >&2
-  exit 1
+die() { printf '启动器 / Launcher: %s\n' "$*" >&2; exit 1; }
+usage() {
+  cat <<'HELP'
+./start [up|doctor|status|audit|stop] [--port 8765] [--offline] [--ocr]
+        [--no-browser] [--no-sample] [--no-web]
+        [--ollama http://127.0.0.1:11434 | --models /absolute/model/cache]
+Linux x86-64 + Docker Engine and Compose v2. Managed mode downloads missing
+images and weights. External mode requires both models on a local Ollama.
+默认由 Docker 管理模型。已有本机服务请在首次启动时指定 --ollama。
+HELP
 }
-exec python3 -B deploy/first_run.py "$@"
+action=up port= endpoint= cache= offline=0 ocr=0 browse=1 sample=1 web=1
+while (($#)); do
+  case "$1" in
+    up|stop|status|audit|doctor) action=$1 ;;
+    --port|--models|--ollama)
+      (($# >= 2)) || die "$1 requires an argument"
+      case "$1" in
+        --port) port=$2 ;;
+        --models) cache=$2 ;;
+        --ollama) endpoint=$2 ;;
+      esac
+      shift ;;
+    --offline) offline=1 ;;
+    --ocr) ocr=1 ;;
+    --no-browser) browse=0 ;;
+    --no-sample) sample=0 ;;
+    --no-web) web=0; browse=0 ;;
+    --download-models) echo 'Docker 自动模式已包含模型下载 / Managed mode downloads missing weights.' ;;
+    --help|-h) usage; exit ;;
+    *) usage; die "Unknown option: $1" ;;
+  esac
+  shift
+done
+[[ $(uname -s)/$(uname -m) == Linux/x86_64 ]] || die '仅支持 Linux x86-64'
+name=${AGRAG_INSTANCE:-desktop}
+[[ $name =~ ^[a-z][a-z0-9_-]{0,31}$ ]] || die 'Invalid AGRAG_INSTANCE'
+state=".runtime/docker-$name"
+for path in .runtime "$state" "$state"/{configuration,stack.env,models,packages,wheels,launch.lock,configuration.tmp}; do
+  [[ ! -L "$path" ]] || die "Refusing symlink: $path"
+done
+[[ -z $endpoint || -z $cache ]] || die '--models and --ollama cannot be combined'
+if [[ -f "$state/configuration" ]]; then
+  mapfile -t saved < "$state/configuration"
+  [[ ${#saved[@]} == 3 ]] || die 'Invalid instance configuration'
+  [[ -z $endpoint || $endpoint == "${saved[1]}" ]] && [[ -z $cache || $cache == "${saved[2]}" ]] ||
+    die '该实例已绑定其他模型源，请换 AGRAG_INSTANCE / Choose a new instance name'
+  port=${port:-${saved[0]}}
+  endpoint=${saved[1]}
+  cache=${saved[2]}
+fi
+port=${port:-8765}
+valid_port() { [[ $1 =~ ^[1-9][0-9]{0,4}$ ]] && (( $1 <= 65535 )); }
+valid_port "$port" || die 'Invalid Web port'
+mode=managed
+if [[ -n $endpoint ]]; then
+  [[ $endpoint =~ ^http://127\.0\.0\.1:([1-9][0-9]{0,4})$ ]] || die 'Use http://127.0.0.1:PORT'
+  export AGR_ENDPOINT=${BASH_REMATCH[1]}
+  valid_port "$AGR_ENDPOINT" && [[ $AGR_ENDPOINT != "$port" ]] || die 'Invalid or conflicting Ollama port'
+  mode=external
+fi
+[[ $cache != *$'\n'* && $cache != *:* && $cache != *','* ]] || die 'Invalid cache path'
+command -v docker >/dev/null || die '请安装 Docker Engine 和 Compose v2 / Docker required'
+host=${DOCKER_HOST:-}
+if [[ -z $host || -n ${DOCKER_CONTEXT:-} ]]; then
+  host=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+fi
+[[ $host == unix://* ]] || die '仅允许本机 Docker / Local Docker socket required'
+docker info --format '{{.ServerVersion}}' >/dev/null || die '请启动本机 Docker 并检查权限 / Docker unavailable'
+docker compose version --short >/dev/null || die '需要 Docker Compose v2'
+unset COMPOSE_FILE COMPOSE_PROFILES COMPOSE_PROJECT_NAME AGR_MYSQL AGR_GRAPH AGR_OBJECT
+export AGR_RUNTIME="./$state" AGR_PORT="$port" AGR_CACHE="${cache:-$PWD/$state/models}" AGR_BIN=/unused
+echo "AdaptiveGraphRAG · $name · $mode · $action"
+server=$(awk '/image:/{print $2;exit}' compose.patch.yaml)
+ollama=$(awk '/image:/{print $2;exit}' compose.managed.yaml)
+dc() {
+  docker compose --env-file "$state/stack.env" -p "$project" -f compose.desktop.yaml -f "compose.$mode.yaml" "$@"
+}
+load_project() {
+  local header
+  IFS= read -r header < "$state/stack.env"
+  [[ $header =~ ^#agrag-[a-f0-9]{16}$ ]] || die 'Invalid project settings'
+  project=${header:1}
+}
+audit() {
+  local ids console=0
+  [[ $(docker network inspect "${project}_default" --format '{{.Internal}}') == true ]] ||
+    die 'Expected an internal network'
+  mapfile -t ids < <(dc ps -q --status running)
+  ((${#ids[@]})) || die 'No running instance'
+  if [[ -n $(dc ps -q --status running console) ]]; then console=1; fi
+  docker inspect "${ids[@]}" | docker run -i --rm --pull never --network none \
+    --cap-drop ALL --read-only --cpus 1 --memory 200m -v "$PWD/deploy:/demo:ro" \
+    --entrypoint python3 "$server" -B /demo/desktop_audit.py "$project" "$mode" "$port" "$console"
+}
+if [[ $action == audit ]]; then
+  load_project
+  audit
+  exit
+fi
+if [[ $action == stop || $action == status ]]; then
+  [[ -f "$state/stack.env" ]] || { echo "尚未启动 / Not initialized"; exit 0; }
+  load_project
+  if [[ $action == stop ]]; then
+    exec 9>"$state/launch.lock"
+    flock -n 9 || die '启动尚未完成，请稍后重试 / Wait for startup before stopping'
+    dc stop
+    echo '已停止本实例，数据保留 / Stopped this instance. Data retained.'
+  else dc ps -a; fi
+  exit 0
+fi
+if [[ -n $cache ]]; then
+  [[ $cache == /* && -d "$cache/blobs" && -d "$cache/manifests" && $cache != "$HOME" ]] ||
+    die '请指定包含 blobs 和 manifests 的独立模型目录 / Invalid model directory'
+fi
+if [[ $action == up ]]; then
+  command -v flock >/dev/null || die '需要 flock / Install util-linux'
+  mkdir -p "$state/packages"
+  chmod 700 "$state"
+  exec 9>"$state/launch.lock"
+  flock -n 9 || die '已有启动任务 / Another launch is in progress'
+fi
+missing=0
+ensure_image() {
+  if ! docker image inspect "$1" >/dev/null 2>&1; then
+    if [[ $action == doctor || $offline == 1 ]]; then
+      echo "缺少镜像 / Missing: $1"; missing=1
+    else docker pull "$1" || die '镜像下载失败，请检查网络和磁盘 / Image pull failed'; fi
+  fi
+}
+for image in $(awk '/image:/{print $2}' compose.isolated.yaml); do ensure_image "$image"; done
+if [[ $mode == managed ]]; then ensure_image "$ollama"; fi
+((missing == 0)) || die '请先联网运行 ./start 或导入镜像 / Supply pinned images'
+helper() {
+  local network=$1
+  shift
+  docker run --pull never --rm --network "$network" --cpus 1 --memory 1g --user "$(id -u):$(id -g)" \
+    --cap-drop ALL --security-opt no-new-privileges -e HOME=/tmp -e AGR_RUNTIME=/config -e AGR_DESKTOP=1 \
+    -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD/deploy:/tool/deploy:ro" -w /tool \
+    --entrypoint python3 "$@"
+}
+if [[ $mode == external ]]; then
+  helper host "$server" deploy/check_endpoint.py "$AGR_ENDPOINT" || die '请检查已有 Ollama 服务和模型 / Existing Ollama unavailable'
+else
+  needed="qwen3.5:9b-q4_K_M qwen3-embedding:0.6b"
+  if [[ -d $AGR_CACHE ]]; then
+    needed=$(helper none -v "$AGR_CACHE:/weights:ro" -v "$PWD/compose.patch.yaml:/tool/compose.patch.yaml:ro" \
+      -v "$PWD/compose.isolated.yaml:/tool/compose.isolated.yaml:ro" "$server" -c \
+      'from pathlib import Path; from deploy.first_run import missing; print(*missing(Path("/weights")))')
+  fi
+  if [[ -n $needed ]]; then
+    echo "缺少模型 / Missing models: $needed"
+    [[ -z $cache && $offline == 0 && $action != doctor ]] || die '请补全缓存或使用默认联网模式 / Supply weights or use managed mode'
+    mkdir -p "$state/models"
+    helper bridge -v "$AGR_CACHE:/weights" "$server" deploy/weights.py $needed ||
+      die '模型下载失败，检查网络后重试或指定 --models / Model download failed'
+  fi
+fi
+if [[ $action == doctor ]]; then
+  echo "依赖检查通过 / Dependencies ready. Web: http://127.0.0.1:$port"
+  exit 0
+fi
+if [[ ! -s $state/stack.env ]]; then
+  helper none -v "$PWD/$state:/config" "$server" deploy/init.py
+fi
+load_project
+printf '%s\n' "$port" "$endpoint" "$cache" > "$state/configuration.tmp"
+mv "$state/configuration.tmp" "$state/configuration"
+dc config -q
+if ((ocr)) && [[ ! -d $state/packages/rapidocr_onnxruntime ]]; then
+  net=bridge; flags=()
+  if ((offline)); then net=none; flags=(--offline); fi
+  helper "$net" -v "$PWD/$state:/config" "$server" deploy/ocr_setup.py /config --in-container "${flags[@]}"
+fi
+echo '正在启动隔离服务 / Starting isolated services…'
+dc up -d --pull never --wait --wait-timeout 300 server
+echo '验证模型 / Checking local inference…'
+dc exec -T server python3 /demo/warmup.py
+if ((sample)); then
+  echo '准备示例库 / Preparing harbor…'
+  dc run --rm --no-deps --pull never -T --entrypoint python3 console /demo/console_task.py import harbor \
+    /examples/welcome/arrival.md /examples/welcome/harbor.md >/dev/null
+fi
+if ((web)); then
+  dc up -d --no-deps --pull never --wait --wait-timeout 140 console
+  audit
+  url="http://127.0.0.1:$port"
+  echo "$url"
+  if ((browse)) && [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
+    if command -v xdg-open >/dev/null; then
+      nohup xdg-open "$url" </dev/null >/dev/null 2>&1 9>&- &
+    else echo '请手动打开上方网址 / Open the URL above'; fi
+  fi
+else
+  audit
+fi
+echo '服务在后台运行，执行 ./stop 停止 / Running in background. Use ./stop.'

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run from a .desktop launcher in a terminal opened by the file manager.
+set -u
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+  start) ./start; result=$? ;;
+  stop) ./stop; result=$? ;;
+  *) exit 2 ;;
+esac
+if [[ -t 0 ]]; then
+  if (( result )); then
+    read -rp '操作失败，请查看上方信息。按回车关闭 / Failed. Press Enter to close. ' _ || :
+  else
+    read -r -t 8 -p '完成，按回车关闭 / Done. Press Enter to close. ' _ || :
+  fi
+fi
+exit "$result"

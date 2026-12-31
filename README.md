@@ -1,6 +1,6 @@
 # AdaptiveGraphRAG
 
-**v0.1.0-rc.1 · Local release candidate**　[中文](README.zh-CN.md) · [Setup](docs/quickstart.md) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+**v0.1.0-rc.2 · Local release candidate**　[中文](README.zh-CN.md) · [Setup](docs/quickstart.en.md) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 Build a graph from local files and trace how an answer connects two documents. AdaptiveGraphRAG selects retrieval branches in OpenSPG/KAG, checks directed paths in Neo4j 5 and shows the retrieved passages alongside the answer.
 
@@ -8,14 +8,11 @@ Build a graph from local files and trace how an answer connects two documents. A
 
 ## First launch
 
-Use Linux x86-64, Python 3.10+, Bash, local Docker Compose v2 and a Linux Ollama distribution. With both models cached, run the commands below. To fetch missing weights, replace the second command with `./start --download-models`.
+On Linux x86-64 with a running local Docker Engine and Compose v2, extract the archive and double-click **Start.desktop** or run `./start` in the extracted directory. It downloads missing images and two models, prepares a sample and requests the [local console](http://127.0.0.1:8765) in your browser. No host Python or Ollama installation is required.
 
-```bash
-./start doctor
-./start
-```
+In **harbor**, send the first suggested question. Check for 芦湾港区 and both sources. Double-click **Stop.desktop** or run `./stop` to stop and retain your data. Use only on a trusted single-user workstation.
 
-Open the [local console](http://127.0.0.1:8765). In **harbor**, click the first Chinese question and send it. The answer should connect the ship to the port district through the dock and cite both documents. Press Ctrl+C, then run `./start stop`. Use only on a trusted single-user machine.
+Already running Ollama? Start with `./start --ollama http://127.0.0.1:11434`. See [installation, model setup, OCR and troubleshooting](docs/quickstart.en.md).
 
 ## From files to answers
 
@@ -34,13 +31,13 @@ flowchart LR
 
 ## Local web console
 
-With your isolated stack running, use `deploy/stack web 8765` and open http://127.0.0.1:8765 to upload documents, track builds, explore the graph, configure local inference and ask questions with sources. The [Chinese UI guide](docs/web.md) includes an isolated setup and a browser test. This unauthenticated console is for a trusted single-user machine only.
+After startup, open http://127.0.0.1:8765 to upload documents, track builds, explore the graph, configure local inference and ask questions with sources. The [Chinese UI guide](docs/web.md) includes an isolated setup and a browser test. This unauthenticated console is for a trusted single-user machine only.
 
 ## Build a collection from files
 
-The [document importer](docs/documents.md) supports UTF-8 Markdown, text and scanned PDFs, raster images and Word .docx paragraphs and tables. It uses local model extraction and records source chunks per directed edge. With the documents instance running, use `deploy/stack import museum examples/museum/*` followed by `deploy/stack inspect museum` and `deploy/stack ask museum '澄沙博物馆的馆长是谁？'`. Set `AGRAG_INSTANCE=documents` in your shell before initialization and keep it exported. For scans and images run `deploy/stack ocr-setup` before startup. [Local CPU OCR](docs/ocr.md) runs inside the isolated stack.
+The [document importer](docs/documents.md) supports UTF-8 Markdown, text and scanned PDFs, raster images and Word .docx paragraphs and tables. It uses local model extraction and records source chunks per directed edge. For the separate legacy CLI only, with the documents instance running, use `deploy/stack import museum examples/museum/*` followed by `deploy/stack inspect museum` and `deploy/stack ask museum '澄沙博物馆的馆长是谁？'`. Set `AGRAG_INSTANCE=documents` in your shell before initialization and keep it exported. For scans and images run `deploy/stack ocr-setup` before startup. [Local CPU OCR](docs/ocr.md) runs inside the isolated stack.
 
-## Start a fresh isolated demo
+## Legacy CLI demo (separate instance)
 
 See the [deployment guide (Chinese)](docs/isolated.md). Requires Linux x86-64, Python 3.10+, Docker Compose v2, a Linux Ollama distribution and cached qwen3.5:9b-q4_K_M and qwen3-embedding:0.6b. From the repository root:
 

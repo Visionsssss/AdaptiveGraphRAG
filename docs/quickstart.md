@@ -1,54 +1,59 @@
-# 第一次运行
+# Linux 安装与使用 · RC2
 
-在 Linux x86-64 仓库根目录运行 `./start`。脚本会检查依赖、按需拉取固定镜像、生成实例配置、启动五个容器、验证本地推理、导入示例并打开本机 Web 服务。无需先安装 Python 第三方包、Node.js 或启动宿主机 Ollama 服务。
+[English](quickstart.en.md) · [工作台操作](web.md) · [安全说明](../SECURITY.md)
 
-## 先检查这三项
+## 1. 准备本机 Docker
 
-1. 准备 Python 3.10+、Bash、GNU coreutils、本机 Docker Engine 和 Compose v2。当前用户应可运行 `docker info`。启动器不使用 sudo，不安装系统组件。
-2. 准备 Ollama Linux x86-64 发行目录。默认根据 PATH 中的 ollama 解析。若无法识别，设置 `export AGRAG_DIST=/opt/ollama`，目录中应有 bin/ollama 与 lib/ollama。请使用专用目录，整个发行目录和模型目录都会只读挂载给模型容器。
-3. 预留内存和磁盘。容器内存上限合计 16.5 GiB，模型使用 CPU。独立下载模型前检查仓库磁盘至少剩余 9 GiB，Docker 镜像、数据卷和文档另计。镜像和模型由使用者按各自许可获取。
+适用于 Linux x86-64 单用户电脑。暂未适配 macOS 或 Windows。按 [Docker Engine 安装指南](https://docs.docker.com/engine/install/) 选择发行版，安装 Engine 和 Compose v2 插件，启动服务。用平时登录桌面的账号执行以下命令，确认能看到服务端和 Compose 版本。
 
 ```bash
-./start doctor             # 只检查。未准备模型时会列出缺失项
-./start --download-models  # 首次运行，允许下载缺少的模型
+docker info
+docker compose version
 ```
 
-如果已有 qwen3.5:9b-q4_K_M 和 qwen3-embedding:0.6b，直接运行 `./start`。默认读取 ~/.ollama/models，首次初始化前可设置 AGRAG_MODELS。缓存检查覆盖清单、文件存在性和大小。启动后还会实际生成文本并验证向量维度。不会向宿主机 Ollama 发送请求。
+仅使用本机 Unix 套接字。Docker 权限很高，请遵守本机权限策略。系统需要 Bash、awk、coreutils 与 util-linux 的 flock。自动打开浏览器需有图形会话和 xdg-open。无需另装 Python、数据库或 Ollama。首次联网获取固定镜像和约 7 GB 模型，另留镜像解压与知识库空间。下载和首次推理可能较慢。
 
-缺少任一模型且指定 --download-models 时，启动器通过单独的临时 Docker 容器获取两套模型，使用实例自己的 models 目录，保留已有宿主机缓存。这个临时容器需要外网，不发布端口。常驻的五个容器仅使用内部网络。首次镜像下载需要 Docker 能访问对应镜像仓库。完全离线请使用 `./start --offline`，缺少依赖会停止并提示。
+## 2. 选择一种启动方式
 
-## 第一次提问
+把 tar.gz 解压到自己可写的固定目录，进入含 start 的文件夹。不要从压缩包预览窗口运行。以下命令均在此目录执行。
 
-等终端显示 [http://127.0.0.1:8765](http://127.0.0.1:8765) 后打开网页。服务仅限本机可信单用户使用，没有登录鉴权。选择 harbor，在「试试跨文档问答」下点击首个问题，再点击发送。
+**自动托管（推荐）**　双击 **Start.desktop**。若桌面提示，检查文件后选择「允许启动」。若文件管理器只显示文本，直接在终端执行 `./start`。若解压工具丢失执行权限，先执行下行。
 
-> 星澜号停靠的码头位于哪个港区？
+```bash
+chmod +x start stop Start.desktop Stop.desktop deploy/desktop-click
+```
 
-[靠泊登记](../examples/welcome/arrival.md)写着星澜号停靠青石码头，[港区名录](../examples/welcome/harbor.md)写着青石码头位于芦湾港区。应答出 **芦湾港区**。核对两份来源，并尝试点击图中的青石码头。生成结果可能随模型版本变化。然后按[工作台指南](web.md)上传自己的文档。
+启动器按需获取镜像与权重、校验下载、启动私有 Ollama、检查向量与生成能力、准备 harbor 示例，最后请求打开浏览器。托管模型不占用宿主机 11434 端口。等待终端显示网址后再关闭窗口。
 
-## 日常使用
+**接入已有服务**　请在第一次双击前选择此方式。确认本机 Ollama 已启动，在该服务中准备下列两个标签。已有模型可跳过 pull。
 
-| 需求 | 操作 |
+```bash
+ollama pull qwen3.5:9b-q4_K_M
+ollama pull qwen3-embedding:0.6b
+./start --ollama http://127.0.0.1:11434
+```
+
+只接受本机 HTTP 回环地址，端口可换。无需更改 Ollama 监听地址。程序检查模型，通过受限桥接传递文档片段和问题。请使用可信服务。启动器不替外部服务下载模型、重启或关闭服务。
+
+**复用已有权重**　已缓存全部镜像和两个模型时，可运行 `./start --offline --models "$HOME/.ollama/models"`。目录须含 blobs 和 manifests，按只读方式挂载，仍由容器负责推理。仅用专门的模型目录。
+
+模型来源和端口按实例保存。以后双击沿用默认实例的配置。要试另一种来源，先停止原实例，再用新名字，如 `AGRAG_INSTANCE=second ./start --port 8766`。停止它用 `AGRAG_INSTANCE=second ./stop`。不同实例的库互相独立。
+
+## 3. 验证回答并导入自己的文件
+
+1. 打开终端显示的网址（默认 [本机工作台](http://127.0.0.1:8765)）。选择 harbor，点击「星澜号停靠的码头位于哪个港区？」并发送。预期经青石码头找到芦湾港区。查看回答下方的两份来源。
+2. 选择「新建知识库」，输入小写字母开头的 1–20 位小写字母或数字。上传 Markdown、文字 PDF 或 DOCX。扫描 PDF 和图片先停止再用 `./start --ocr`，首次需下载锁定的 OCR 依赖。每批最多 32 个不同名文件，单个 16 MiB，合计 48 MiB。
+3. 等待解析、关系抽取、向量化和索引完成。点击图谱节点检查原文位置，输入问题按 Enter。模型配置可调整生成模型、抽取温度和检索深度。设置对下一任务生效。请核对证据，更新文件时另建新库。
+
+## 4. 停止、重启和排错
+
+双击 **Stop.desktop** 或执行 `./stop`。关闭浏览器不会停止后台服务。等待任务完成再停止。保留解压目录下的 .runtime 和 Docker 数据卷，重启用同一入口。不要公开配置、上传内容或日志。RC1 用户保留原目录与数据，另解压 RC2，两个版本分开使用。没有自动数据迁移。旧命令入口为 `./start-legacy`。
+
+| 情况 | 操作 |
 |---|---|
-| 正常启动或重试 | `./start`，复用配置和数据。示例导入按文件摘要去重 |
-| 预检已有实例 | `./start doctor --no-web`，跳过 Web 端口检查并查看容器状态 |
-| 使用其他端口 | `./start --port 8766` |
-| 启用图片和扫描 PDF | `./start --ocr`，首次需要 PyPI 或预置[锁定的离线包](ocr.md) |
-| 只启动后台服务 | `./start --no-web` |
-| 跳过示例 | `./start --no-sample`，已建示例会保留 |
-| 停止 | 先按 Ctrl+C 等待前台退出，再执行 `./start stop`，保留数据卷 |
-
-默认实例名为 quickstart。要与已有环境分开，请在上述命令前执行 `export AGRAG_INSTANCE=trial01`，停止时也使用同一个名字。配置保存在 .runtime/实例名 下。已有实例沿用初始化时的模型和程序路径，换目录时建议使用新实例。使用底层命令操作默认快捷实例时必须显式指定名称，例如 `AGRAG_INSTANCE=quickstart deploy/stack audit`。
-
-## 排查安装失败
-
-| 症状 | 检查与处理 |
-|---|---|
-| 找不到 Docker 或访问被拒绝 | 先运行 docker info 和 docker compose version。检查本机 Unix 套接字权限及 Docker 上下文，避免远程主机挂载路径不一致 |
-| 模型大小异常 | 检查清单对应的 blobs 是否完整。恢复原缓存或在新实例指定 --download-models |
-| 镜像下载失败 | 检查 Docker 网络、镜像仓库访问和 docker system df。可从另一台可信机器导入相同摘要的镜像 |
-| 启动超时 | 执行 ./start doctor --no-web，检查 restarting 或 unhealthy 服务、剩余内存和磁盘。排除原因后重新启动 |
-| 模型初始化失败 | 确认发行包和权重可读、CPU 与二进制兼容，检查模型内存。可按[隔离部署说明](isolated.md)单独执行 deploy/stack warmup |
-| 示例命名冲突 | 已有同名不同内容的库会保留。用 --no-sample 启动，或换新实例 |
-| 端口忙 | 不要终止未知进程，使用另一个 --port 值 |
-
-启动中断可能保留已启动的容器，使用同一实例名重试或停止。请勿分享 stack.env、原始服务日志或展开的 Compose 配置。提交问题时提供失败阶段、版本及脱敏后的诊断信息。
+| 首次启动失败 | 执行 `./start doctor`。空缓存时提示缺镜像或模型属正常，联网执行 `./start`。下载中断可重试，快照摘要变化时停止并核对版本。 |
+| 无法连接 Docker | 检查本机服务、当前账号权限、Compose v2 和 Docker 上下文。 |
+| 浏览器没有打开 | 执行 `./start status`，按终端网址手动打开。端口冲突时用 `./start --port 8766`。无桌面环境可用 `--no-browser`。 |
+| 已有服务检查失败 | 用 `ollama list` 核对两个完整标签、地址和端口。 |
+| 离线 OCR | 除镜像和权重外，还需把符合 deploy/ocr.lock 的 wheel 放在 .runtime/docker-desktop/wheels，再执行 `./start --offline --ocr`。 |
+| 检查隔离 | 启动成功后运行 `./start audit`。工作台无登录功能，勿对外转发。 |
