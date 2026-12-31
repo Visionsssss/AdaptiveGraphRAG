@@ -4,6 +4,8 @@
 
 面向 OpenSPG/KAG 和 Neo4j 5 的实验性检索增强补丁。它根据问题选择图谱检索分支，核验有向关系，并保留文档引用。
 
+[本地 Web 工作台](docs/web.md)支持上传文档、跟踪构建、交互浏览图谱、配置模型和带检索来源的问答。在已启动的隔离实例下运行 `deploy/stack web 8765`。
+
 [本地 OCR 指南](docs/ocr.md)提供扫描件与图片的离线安装和问答示例。首次使用在启动实例前运行 `deploy/stack ocr-setup`。
 
 ## 自动导入 Markdown、PDF、图片和 Word
@@ -21,7 +23,7 @@ deploy/stack ask museum '绯潮螺标本参加的展览由哪家机构主办？�
 
 查看[独立部署指南](docs/isolated.md)。首次使用需准备固定镜像、Linux Ollama 发行包和两个模型。执行 `deploy/stack init` 后，用 `deploy/stack up` 启动五个隔离服务，`deploy/stack verify` 自动导入运维台账并检查四跳关系、纯文档回答和未知设备拒答。完成后用 `deploy/stack stop` 释放计算资源。
 
-演示用规则解析固定台账，实际调用向量模型、OpenSPG、Neo4j、KAG 检索与聊天模型。验证范围不包括 Web 界面和通用文本自动抽取。
+演示用规则解析固定台账，实际调用向量模型、OpenSPG、Neo4j、KAG 检索与聊天模型。此命令仅验证固定台账流程。Web 流程另有浏览器测试。
 
 ## 用一个问题理解路径核验
 

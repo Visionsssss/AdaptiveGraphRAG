@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdaptiveGraphRAG · 知识工作台</title>
+<link rel="stylesheet" href="/ui.css"><script src="/ui.js" defer></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#4257da"/><path d="M10 27 19 10 30 26 10 27 25 20" fill="none" stroke="#fff" stroke-width="2.3"/><g fill="#fff"><circle cx="10" cy="27" r="4"/><circle cx="19" cy="10" r="4"/><circle cx="30" cy="26" r="4"/></g></svg>AdaptiveGraphRAG</div>
+ <span class="divider"></span><span class="sub">知识工作台</span>
+ <div class="spacer"></div><span id="status">正在连接</span><button id="settings"><i data-i="sliders"></i>模型配置</button>
+</header>
+<main>
+ <aside>
+  <button id="create" class="primary"><i data-i="plus"></i>新建知识库</button>
+  <section><h3>知识库 <span id="count"></span></h3><div id="libraries"></div></section>
+  <section class="files"><h3>来源文件 <span id="fileCount"></span></h3><div id="sources"></div></section>
+  <div id="build" hidden><b id="phase"></b><progress max="100"></progress><small id="elapsed"></small></div>
+  <div id="runtime"><i data-i="cpu"></i><div>本地推理<small id="current"></small></div></div>
+ </aside>
+ <article>
+  <section class="panel canvas">
+   <div class="head"><h2><i data-i="graph"></i>知识图谱</h2><span id="stats"></span><div class="spacer"></div><button id="expand" title="展开图谱" aria-label="展开图谱"><i data-i="expand"></i></button></div>
+   <div id="surface">
+    <label class="find"><i data-i="search"></i><input id="search" placeholder="搜索实体" type="search" aria-label="搜索实体"></label>
+    <div id="tip"></div>
+    <svg id="network" role="group" aria-label="可拖动知识图谱"></svg>
+    <div id="detail" hidden></div>
+    <div class="tools"><button id="minus" aria-label="缩小">−</button><span id="zoom">100%</span><button id="plus" aria-label="放大">+</button><button id="fit" title="复位" aria-label="复位"><i data-i="fit"></i></button></div>
+   </div>
+   <div class="foot"><span id="graphHelp">拖动节点调整布局 · 点击查看关系</span><button id="list"><i data-i="list"></i>关系列表</button></div>
+  </section>
+  <section class="panel chat">
+   <div class="head"><h2><i data-i="chat"></i>知识问答</h2><div class="spacer"></div><button id="clear" title="清空记录" aria-label="清空记录"><i data-i="trash"></i></button></div>
+   <div id="messages" aria-live="polite"></div>
+   <form id="question">
+    <textarea id="query" rows="3" maxlength="800" placeholder="输入关于该知识库的问题…" aria-label="提问"></textarea>
+    <div class="row"><small id="scope"></small><button class="primary" id="send" aria-label="发送问题"><i data-i="arrow"></i></button></div>
+   </form>
+   <div class="hint">回答由本地模型生成，请核对来源</div>
+  </section>
+ </article>
+</main>
+<dialog id="upload">
+ <form id="uploadForm">
+  <div class="row"><h2>新建知识库</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+  <p>上传一批文件，自动提取关系并构建索引。建成后内容固定。</p>
+  <label>知识库标识<input id="key" placeholder="例如 research01" required maxlength="20" pattern="[a-z][a-z0-9]{0,19}"></label>
+  <small>以小写字母开头，仅限小写字母和数字。</small>
+  <label class="drop" id="drop"><i data-i="upload"></i><b>拖放文件或点击选择</b><small>Markdown、PDF、DOCX、PNG、JPEG、WebP、BMP、TIFF</small><input id="files" type="file" multiple accept=".md,.markdown,.docx,.pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.webp"></label>
+  <div id="pending"></div><small id="limits"></small>
+  <div class="row actions"><span id="size"></span><button class="primary" id="start">开始构建</button></div>
+ </form>
+</dialog>
+<dialog id="model">
+ <form id="modelForm">
+  <div class="row"><h2>模型配置</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+  <p>仅使用当前隔离实例内的 Ollama 模型。保存后对下一次任务生效。</p>
+  <label>对话与抽取模型<select id="chatModel"></select></label>
+  <label>向量模型<input id="embedding" readonly></label><small>固定为 1024 维，保持已有索引兼容。</small>
+  <label>关系抽取温度 <output id="degree"></output><input id="temperature" type="range" min="0" max="1" step=".1"></label>
+  <label>图谱最大检索深度<select id="hops"></select></label>
+  <div class="row actions"><small id="ocr"></small><button class="primary">保存配置</button></div>
+ </form>
+</dialog>
+<dialog id="relations"><div class="row"><h2>关系列表</h2><button class="close" aria-label="关闭">×</button></div><div id="rows"></div></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

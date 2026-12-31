@@ -5,6 +5,7 @@ from collections import defaultdict
 import hashlib
 import json
 import logging
+import os
 import re
 import sys
 import time
@@ -15,6 +16,11 @@ from neo4j import GraphDatabase
 from extraction import extract
 from readers import chunks
 from run import HOST, VECTOR, ask, embed
+
+
+def progress(stage, done=0, total=0):
+    if os.getenv("AGR_WEB") == "1":
+        print("PROGRESS", stage, done, total, flush=True)
 
 
 def read_bundle(raw):
@@ -37,12 +43,14 @@ def embeddings(values):
 
 def build(db, ns, parts, digest):
     sources = defaultdict(list)
-    for row in parts:
+    for pos, row in enumerate(parts):
+        progress("extract", pos, len(parts))
         triples = extract(row["content"])
         for triple in triples:
             sources[triple].append(row["id"])
         print(row["name"], "accepted:", len(triples), flush=True)
     names = sorted({x for a, _, b in sources for x in (a, b)})
+    progress("embed")
     vectors = embeddings([r["content"] for r in parts] + names)
     titles = embeddings([r["name"] for r in parts])
     for row, vec, title in zip(parts, vectors, titles):
@@ -50,6 +58,7 @@ def build(db, ns, parts, digest):
     entities = [dict(id=n, name=n, _name_vector=v) for n, v in zip(names, vectors[len(parts):])]
     # The uniqueness constraint serializes simultaneous initial imports of this collection.
     db.run("CREATE CONSTRAINT import_once IF NOT EXISTS FOR (n:Import) REQUIRE n.id IS UNIQUE").consume()
+    progress("write")
     with db.begin_transaction() as tx:
         tx.run("CREATE (:Import {id:'snapshot', digest:$digest})", digest=digest).consume()
         for kind, rows in [("Chunk", parts), ("Others", entities)]:
@@ -68,7 +77,7 @@ def summary(db, ns):
     parts = dict(db.run(f"MATCH (n:`{ns}.Chunk`) RETURN n.id, n.name").values())
     relations = db.run(f"""MATCH (a:`{ns}.Others`)-[r]->(b:`{ns}.Others`)
         RETURN a.name, type(r), b.name, r.sourceIds ORDER BY a.name""").values()
-    return {"collection": ns, "chunks": len(parts),
+    return {"documents": list(parts.values()), "collection": ns, "chunks": len(parts),
             "entities": db.run(f"MATCH (n:`{ns}.Others`) RETURN count(n)").single()[0],
             "relations": [{"triple": [a, r, b], "sources": [parts[i] for i in ids]}
                           for a, r, b, ids in relations]}
@@ -85,7 +94,9 @@ def main():
         digest = hashlib.sha256(raw).hexdigest()
         if digest != args[0]:
             sys.exit("MinIO transfer checksum mismatch")
+        progress("parse")
         parts = read_bundle(raw)
+        progress("project")
     client = ProjectClient(HOST)
     project = client.get_by_namespace(ns)
     if not project:
@@ -104,6 +115,7 @@ def main():
                     sys.exit("Collection already exists with different inputs. Choose a new ID.")
                 if not prior:
                     build(db, ns, parts, digest)
+                progress("index")
                 from kag.solver.pipeline import native_lookup
                 native_lookup.install(db, [ns + ".Others"])
                 db.run("CALL db.awaitIndexes(120)").consume()

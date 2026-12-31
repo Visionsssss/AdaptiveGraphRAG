@@ -6,6 +6,10 @@ Experimental retrieval patches for [OpenSPG/KAG](https://github.com/OpenSPG/KAG)
 
 For example, answering “Which service station covers the campus hosting this sensor?” requires tracing the sensor to a rack, room and campus, then following a service relationship in reverse. A partial match from each of two branches cannot certify the whole path.
 
+## Local web console
+
+With your isolated stack running, use `deploy/stack web 8765` and open http://127.0.0.1:8765 to upload documents, track builds, explore the graph, configure local inference and ask questions with sources. The [Chinese UI guide](docs/web.md) includes an isolated setup and a browser test. This unauthenticated console is for a trusted single-user machine only.
+
 ## Build a collection from files
 
 The [document importer](docs/documents.md) supports UTF-8 Markdown, text and scanned PDFs, raster images and Word .docx paragraphs and tables. It uses local model extraction and records source chunks per directed edge. With the documents instance running, use `deploy/stack import museum examples/museum/*` followed by `deploy/stack inspect museum` and `deploy/stack ask museum '澄沙博物馆的馆长是谁？'`. Set `AGRAG_INSTANCE=documents` in your shell before initialization and keep it exported. For scans and images run `deploy/stack ocr-setup` before startup. [Local CPU OCR](docs/ocr.md) runs inside the isolated stack.

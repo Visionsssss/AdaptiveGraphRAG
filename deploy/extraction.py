@@ -1,4 +1,5 @@
 """Generate candidate triples. Never execute model-provided queries."""
+import os
 import json
 import re
 import requests
@@ -32,7 +33,7 @@ def validated(rows, text):
 def extract(text):
     reply = requests.post(MODELS + "/api/chat", timeout=(5, 300), json={
         "model": CHAT["model"], "stream": False, "think": False, "format": SCHEMA,
-        "options": {"temperature": 0, "num_predict": 768, "seed": 42},
+        "options": {"temperature": float(os.getenv("AGR_TEMP", "0")), "num_predict": 768, "seed": 42},
         "messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": text}]})
     reply.raise_for_status()
     data = reply.json()

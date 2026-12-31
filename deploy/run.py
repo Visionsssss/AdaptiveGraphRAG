@@ -1,4 +1,5 @@
 """Import the synthetic asset register and exercise the installed KAG pipeline."""
+import os
 import asyncio
 import json
 import logging
@@ -16,7 +17,7 @@ MODELS = "http://models:11434"
 NS = "AgragDemo"
 VECTOR = dict(type="openai", base_url=MODELS + "/v1", api_key="local",
               model="qwen3-embedding:0.6b", vector_dimensions=1024)
-CHAT = dict(type="ollama", base_url=MODELS, model="qwen3.5:9b-q4_K_M",
+CHAT = dict(type="ollama", base_url=MODELS, model=os.getenv("AGR_CHAT", "qwen3.5:9b-q4_K_M"),
             timeout=180, enable_check=False)
 
 

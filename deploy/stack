@@ -23,7 +23,22 @@ unset COMPOSE_FILE COMPOSE_PROFILES COMPOSE_PROJECT_NAME
 dc() {
   docker compose --env-file "$state/stack.env" -p "${project:1}" -f compose.isolated.yaml "$@"
 }
+documents() {
+  local opts=()
+  if [[ ${AGR_WEB:-} == 1 ]]; then
+    opts=(-e AGR_WEB=1 -e "AGR_CHAT=$AGR_CHAT" -e "AGR_TEMP=$AGR_TEMP" -e "KAG_GRAPH_MAX_HOPS=$AGR_HOPS")
+  fi
+  dc exec -T "${opts[@]}" server python3 -u /demo/documents.py "$@"
+}
 case ${1:-} in
+  web)
+    python3 deploy/audit.py "${project:1}"
+    exec python3 -B deploy/web_server.py "${2:-8765}"
+    ;;
+  inventory)
+    python3 deploy/audit.py "${project:1}" >&2
+    dc exec -T server python3 /demo/inventory.py
+    ;;
   ocr-setup) python3 deploy/ocr_setup.py "$state" "${2:-}" ;;
   pull) dc pull ;;
   up) mkdir -p "$state/packages"; dc up -d --pull never --wait --wait-timeout 300 ;;
@@ -52,12 +67,12 @@ case ${1:-} in
       mc mb --ignore-existing demo/documents >/dev/null
       mc pipe "demo/documents/$1" >/dev/null
       mc cat "demo/documents/$1"
-    ' sh "$digest" < "$bundle" | dc exec -T server python3 -u /demo/documents.py import "$key" "$digest"
+    ' sh "$digest" < "$bundle" | documents import "$key" "$digest"
     ;;
   ask|inspect)
     [[ $# -ge 2 && ( $1 == inspect || $# -ge 3 ) ]] || exit 2
     python3 deploy/audit.py "${project:1}" >&2
-    dc exec -T server python3 -u /demo/documents.py "$@"
+    documents "$@"
     ;;
   run|verify)
     python3 deploy/audit.py "${project:1}"
@@ -70,5 +85,5 @@ case ${1:-} in
       mc cat demo/agrag/operations.md
     ' < examples/operations.md | dc exec -T server python3 -u /demo/run.py "$mode" "$@"
     ;;
-  *) echo 'init | check | audit | ocr-setup | pull | up | status | test | import | inspect | ask | verify | run | stop | destroy' >&2; exit 2 ;;
+  *) echo 'init | check | audit | ocr-setup | pull | up | status | web | test | import | inspect | ask | verify | run | stop | destroy' >&2; exit 2 ;;
 esac
