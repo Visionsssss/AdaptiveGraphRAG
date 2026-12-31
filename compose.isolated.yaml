@@ -1,0 +1,96 @@
+services:
+  server:
+    extends: {file: compose.patch.yaml, service: server}
+    cpus: 2
+    mem_limit: 4g
+    depends_on:
+      mysql: {condition: service_healthy}
+      neo4j: {condition: service_healthy}
+      minio: {condition: service_started}
+      models: {condition: service_started}
+    entrypoint: ["java"]
+    command: ["-XX:ActiveProcessorCount=2", "-Dfile.encoding=UTF-8", "-Xms256m", "-Xmx1600m", "-jar", "arks-sofaboot-0.0.1-SNAPSHOT-executable.jar", "--spring.config.additional-location=file:/run/kag.properties"]
+    environment:
+      LANG: C.UTF-8
+      KAG_PROJECT_HOST_ADDR: http://127.0.0.1:8887
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ${AGR_RUNTIME:-./.runtime}/kag.properties:/run/kag.properties:ro
+      - ./deploy:/demo:ro
+      - ${AGR_RUNTIME:-./.runtime}/packages:/opt/agrag-ocr:ro
+      - ./examples:/examples:ro
+      - ./benchmarks/cases.json:/cases.json:ro
+    healthcheck:
+      test: ["CMD","python3","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8887/',timeout=5)"]
+      interval: 8s
+      retries: 25
+  mysql:
+    image: spg-registry.cn-hangzhou.cr.aliyuncs.com/spg/openspg-mysql@sha256:71eb546d5fc5faf70b3d8a358c022f601591b54a029b79298f2fa0302e46de9a
+    cpus: 1
+    mem_limit: 1g
+    environment:
+      MYSQL_ROOT_PASSWORD: ${AGR_MYSQL:?}
+      MYSQL_DATABASE: openspg
+    volumes:
+      - db:/var/lib/mysql
+      - ${AGR_RUNTIME:-./.runtime}/zz-bootstrap.sql:/docker-entrypoint-initdb.d/zz-bootstrap.sql:ro
+    command: ["--character-set-server=utf8mb4","--collation-server=utf8mb4_general_ci"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      retries: 24
+  neo4j:
+    image: spg-registry.cn-hangzhou.cr.aliyuncs.com/spg/openspg-neo4j@sha256:4bc5b7f6b83d333b1d2c8f60ac145c068d77d50bca65b3a07c927f9e2a541eb9
+    cpus: 1.5
+    mem_limit: 2g
+    environment:
+      NEO4J_AUTH: neo4j/${AGR_GRAPH:?}
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 768m
+      NEO4J_server_memory_pagecache_size: 256m
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*"
+    networks:
+      default:
+        aliases: [release-openspg-neo4j]
+    volumes: ["graph:/data","graphlogs:/logs"]
+    healthcheck:
+      test: ["CMD-SHELL","bash -c 'echo > /dev/tcp/127.0.0.1/7687'"]
+      interval: 5s
+      retries: 24
+  minio:
+    image: spg-registry.cn-hangzhou.cr.aliyuncs.com/spg/openspg-minio@sha256:9493c8e8f77edb10d556255d49ba8b5761b0fe57889235dfd10619c0513da007
+    cpus: 0.5
+    mem_limit: 512m
+    environment:
+      MINIO_ACCESS_KEY: minio
+      MINIO_SECRET_KEY: ${AGR_OBJECT:?}
+    networks:
+      default:
+        aliases: [release-openspg-minio]
+    command: server --console-address ":9001" /data
+    volumes: ["objects:/data"]
+  models:
+    image: spg-registry.cn-hangzhou.cr.aliyuncs.com/spg/openspg-server@sha256:fe6708deef9ebb8da8da7b1cb643e83b827769a5be8811961311639aa1f2cb88
+    cpus: 3
+    mem_limit: 9g
+    entrypoint: ["/opt/ollama/bin/ollama","serve"]
+    environment:
+      OLLAMA_MODELS: /weights
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NOPRUNE: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+      OLLAMA_CONTEXT_LENGTH: "4096"
+    volumes:
+      - ${AGR_BIN:?}:/opt/ollama:ro
+      - ${AGR_CACHE:?}:/weights:ro
+networks:
+  default: {internal: true}
+volumes:
+  db: {}
+  graph: {}
+  graphlogs: {}
+  objects: {}

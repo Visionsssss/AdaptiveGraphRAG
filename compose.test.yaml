@@ -1,0 +1,13 @@
+name: adaptive-graphrag-offline
+services:
+  tests:
+    extends:
+      file: compose.patch.yaml
+      service: server
+    network_mode: none
+    environment:
+      KAG_PROJECT_HOST_ADDR: http://127.0.0.1:8887
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./tests/test_graph_planner.py:/tests/test_graph_planner.py:ro
+    entrypoint: ["python3", "/tests/test_graph_planner.py"]

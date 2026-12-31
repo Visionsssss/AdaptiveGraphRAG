@@ -1,0 +1,31 @@
+services:
+  server:
+    image: spg-registry.cn-hangzhou.cr.aliyuncs.com/spg/openspg-server@sha256:fe6708deef9ebb8da8da7b1cb643e83b827769a5be8811961311639aa1f2cb88
+    environment:
+      KAG_NATIVE_LOOKUP: "${KAG_NATIVE_LOOKUP:-1}"
+      KAG_METADATA_TTL: "${KAG_METADATA_TTL:-30}"
+      KAG_ADAPTIVE_RETRIEVAL: "${KAG_ADAPTIVE_RETRIEVAL:-1}"
+      KAG_INDEPENDENT_FR: "${KAG_INDEPENDENT_FR:-1}"
+      KAG_FR_SEMANTIC: "${KAG_FR_SEMANTIC:-1}"
+      KAG_STRICT_IDENTITY: "${KAG_STRICT_IDENTITY:-1}"
+      KAG_FAST_NO_PATH: "${KAG_FAST_NO_PATH:-1}"
+      KAG_ENTITY_INDEX_TTL: "${KAG_ENTITY_INDEX_TTL:-60}"
+      KAG_ENTITY_INDEX_LIMIT: "${KAG_ENTITY_INDEX_LIMIT:-100000}"
+      KAG_FAST_CLASSIFIER: "${KAG_FAST_CLASSIFIER:-1}"
+      KAG_FAST_ANSWER: "${KAG_FAST_ANSWER:-1}"
+      KAG_GRAPH_MAX_HOPS: "${KAG_GRAPH_MAX_HOPS:-4}"
+      KAG_GRAPH_CANDIDATES: "${KAG_GRAPH_CANDIDATES:-24}"
+      KAG_GRAPH_BEAM: "${KAG_GRAPH_BEAM:-48}"
+      KAG_GRAPH_SEEDS: "${KAG_GRAPH_SEEDS:-8}"
+      KAG_GRAPH_FANOUT: "${KAG_GRAPH_FANOUT:-32}"
+    volumes:
+      - ./integrations/openspg/knowledge_unit_extractor.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/builder/component/extractor/knowledge_unit_extractor.py:ro
+      - ./integrations/openspg/kag_model_hybrid_executor.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/executor/retriever/kag_model_hybrid_executor.py:ro
+      - ./integrations/openspg/native_hops.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/pipeline/native_hops.py:ro
+      - ./integrations/openspg/self_cognition_pipeline.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/pipeline/self_cognition_pipeline.py:ro
+      - ./integrations/openspg/retrieval_perf.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/pipeline/retrieval_perf.py:ro
+      - ./integrations/openspg/native_lookup.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/pipeline/native_lookup.py:ro
+      - ./integrations/openspg/graph_planner.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/pipeline/graph_planner.py:ro
+      - ./integrations/openspg/kag_static_pipeline.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/pipeline/kag_static_pipeline.py:ro
+      - ./integrations/openspg/kag_thinker.yaml:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/pipelineconf/kag_thinker.yaml:ro
+      - ./integrations/openspg/open_spg_reporter.py:/home/admin/miniconda3/lib/python3.10/site-packages/kag/solver/reporter/open_spg_reporter.py:ro

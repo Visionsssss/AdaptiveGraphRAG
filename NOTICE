@@ -1,0 +1,9 @@
+AdaptiveGraphRAG
+Includes modified portions of OpenSPG/KAG (https://github.com/OpenSPG/KAG).
+Copyright 2023 OpenSPG Authors
+Licensed under the Apache License, Version 2.0.
+
+The OpenSPG integration adapts the KAG pipeline, executor, extraction,
+reporting, identity routing and pipeline configuration. The original
+copyright and license headers are retained where present.
+This project is independent of the upstream maintainers.

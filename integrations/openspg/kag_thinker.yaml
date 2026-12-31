@@ -1,0 +1,65 @@
+# Modified by AdaptiveGraphRAG for the OpenSPG KAG integration.
+#------------kag-solver configuration start----------------#
+pipeline_name: kag_thinker_pipeline
+
+
+kag_hybrid_executor: &kag_hybrid_executor_conf
+  type: kag_model_hybrid_retrieval_executor
+  retrievers: "{retrievers}"
+  merger:
+    type: kag_merger
+  kag_sub_question_think_prompt:
+    type: kag_subquestion_think
+  llm_module: "{chat_llm}"
+
+kag_output_executor: &kag_output_executor_conf
+  type: kag_output_executor
+  llm_module: "{chat_llm}"
+
+kag_deduce_executor: &kag_deduce_executor_conf
+  type: kag_deduce_executor
+  llm_module: "{chat_llm}"
+
+py_code_based_math_executor: &py_code_based_math_executor_conf
+  type: py_code_based_math_executor
+  llm: "{chat_llm}"
+
+solver_pipeline:
+  type: kag_static_pipeline
+  empty_plan_fallback:
+    type: index_pipeline
+    executors:
+      - type: kag_hybrid_retrieval_executor
+        llm_module: "{chat_llm}"
+        context_select_llm: "{chat_llm}"
+        retrievers: "{retrievers}"
+        merger:
+          type: kag_merger
+    generator:
+      type: llm_index_generator
+      llm_client: "{chat_llm}"
+      generated_prompt:
+        type: default_refer_generator_prompt
+      enable_ref: true
+  planner:
+    type: kag_model_planner
+    llm: "{chat_llm}"
+    system_prompt:
+      type: kag_system
+    clarification_prompt:
+      type: kag_clarification
+    rewrite_prompt:
+      type: default_rewrite_sub_task_query
+  executors:
+    - *kag_hybrid_executor_conf
+    - *py_code_based_math_executor_conf
+    - *kag_deduce_executor_conf
+    - *kag_output_executor_conf
+  generator:
+    type: llm_index_generator
+    llm_client: "{chat_llm}"
+    generated_prompt:
+      type: default_refer_generator_prompt
+    enable_ref: true
+
+#------------kag-solver configuration end----------------#

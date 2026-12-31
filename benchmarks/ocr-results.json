@@ -1,0 +1,106 @@
+{
+  "index": {
+    "collection": "Docsport",
+    "chunks": 2,
+    "entities": 3,
+    "relations": [
+      {
+        "triple": [
+          "晨光号货轮",
+          "停靠",
+          "青松码头"
+        ],
+        "sources": [
+          "waybill.pdf · 第1页 OCR · 1"
+        ]
+      },
+      {
+        "triple": [
+          "远山调度中心",
+          "管理",
+          "青松码头"
+        ],
+        "sources": [
+          "office.png · 图片 OCR · 1"
+        ]
+      }
+    ]
+  },
+  "queries": [
+    {
+      "question": "晨光号货轮停靠的码头由哪个调度中心管理？",
+      "edges": [
+        [
+          "晨光号货轮",
+          "停靠",
+          "青松码头"
+        ],
+        [
+          "远山调度中心",
+          "管理",
+          "青松码头"
+        ]
+      ],
+      "documents": 2,
+      "native": [
+        [
+          [
+            "晨光号货轮",
+            "停靠",
+            "青松码头"
+          ],
+          [
+            "远山调度中心",
+            "管理",
+            "青松码头"
+          ]
+        ]
+      ],
+      "route": "检索分支 SPG、文档（模型选路）：SPG 1 条，开放抽取 0 条，2 条去重关系，库 Docsport",
+      "sources": [
+        "waybill.pdf · 第1页 OCR · 1",
+        "office.png · 图片 OCR · 1"
+      ],
+      "answer": "根据提供的检索内容，<reference id=\"chunk:0_0\"></reference>显示“晨光号货轮”停靠在“青松码头”，而<reference id=\"chunk:0_1\"></reference>明确指出“远山调度中心”负责管理“青松码头”。因此，晨光号货轮停靠的码头由远山调度中心管理。",
+      "seconds": 65.61
+    },
+    {
+      "question": "冷链运输单上注明的运输温度是多少？",
+      "edges": [],
+      "documents": 1,
+      "native": [],
+      "route": "检索分支 文档（空计划回退）：SPG 0 条，开放抽取 0 条，0 条去重关系，库 Docsport",
+      "sources": [
+        "waybill.pdf · 第1页 OCR · 1"
+      ],
+      "answer": "根据资料，冷链运输单上注明的运输温度为零下八度。<reference id=\"chunk:0_0\"></reference>",
+      "seconds": 17.82
+    },
+    {
+      "question": "港区公告中的夜间值班电话是什么？",
+      "edges": [],
+      "documents": 2,
+      "native": [],
+      "route": "检索分支 文档（空计划回退）：SPG 0 条，开放抽取 0 条，0 条去重关系，库 Docsport",
+      "sources": [
+        "office.png · 图片 OCR · 1",
+        "waybill.pdf · 第1页 OCR · 1"
+      ],
+      "answer": "港区公告中提到的夜间值班电话为六三九二<reference id=\"chunk:0_0\"></reference>。",
+      "seconds": 20.41
+    },
+    {
+      "question": "港区公告有没有注明白天值班电话？",
+      "edges": [],
+      "documents": 2,
+      "native": [],
+      "route": "检索分支 文档（空计划回退）：SPG 0 条，开放抽取 0 条，0 条去重关系，库 Docsport",
+      "sources": [
+        "office.png · 图片 OCR · 1",
+        "waybill.pdf · 第1页 OCR · 1"
+      ],
+      "answer": "没有，港区公告仅注明了夜间值班电话为六三九二。<reference id=\"chunk:0_0\"></reference>",
+      "seconds": 21.05
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "index": {
+    "collection": "Docsmuseum",
+    "chunks": 3,
+    "entities": 4,
+    "relations": [
+      {
+        "triple": [
+          "澄沙博物馆",
+          "馆长",
+          "温砚秋"
+        ],
+        "sources": [
+          "directory.docx · 正文 · 1"
+        ]
+      },
+      {
+        "triple": [
+          "澄沙博物馆",
+          "主办",
+          "虹湾贝类展"
+        ],
+        "sources": [
+          "notice.pdf · 第1页 · 1"
+        ]
+      },
+      {
+        "triple": [
+          "绯潮螺标本",
+          "参加",
+          "虹湾贝类展"
+        ],
+        "sources": [
+          "catalog.md · 正文 · 1"
+        ]
+      }
+    ]
+  },
+  "queries": [
+    {
+      "question": "绯潮螺标本参加的展览由哪家机构主办？该机构的馆长是谁？",
+      "edges": [
+        [
+          "绯潮螺标本",
+          "参加",
+          "虹湾贝类展"
+        ],
+        [
+          "澄沙博物馆",
+          "主办",
+          "虹湾贝类展"
+        ],
+        [
+          "澄沙博物馆",
+          "馆长",
+          "温砚秋"
+        ]
+      ],
+      "documents": 3,
+      "native": [
+        [
+          [
+            "绯潮螺标本",
+            "参加",
+            "虹湾贝类展"
+          ],
+          [
+            "澄沙博物馆",
+            "主办",
+            "虹湾贝类展"
+          ],
+          [
+            "澄沙博物馆",
+            "馆长",
+            "温砚秋"
+          ]
+        ]
+      ],
+      "route": "检索分支 SPG、文档（模型选路）：SPG 1 条，开放抽取 0 条，3 条去重关系，库 Docsmuseum",
+      "sources": [
+        "catalog.md · 正文 · 1",
+        "notice.pdf · 第1页 · 1",
+        "directory.docx · 正文 · 1"
+      ],
+      "answer": "绯潮螺标本参加了“虹湾贝类展”，该展览由**澄沙博物馆**主办<reference id=\"chunk:0_1\"></reference>。该博物馆的馆长是**温砚秋**<reference id=\"chunk:0_2\"></reference>。",
+      "seconds": 53.66
+    },
+    {
+      "question": "借展登记中的藏品编号是什么？",
+      "edges": [],
+      "documents": 3,
+      "native": [],
+      "route": "检索分支 文档（空计划回退）：SPG 0 条，开放抽取 0 条，0 条去重关系，库 Docsmuseum",
+      "sources": [
+        "catalog.md · 正文 · 1",
+        "notice.pdf · 第1页 · 1",
+        "directory.docx · 正文 · 1"
+      ],
+      "answer": "借展登记中的藏品编号是 BH-702<reference id=\"chunk:0_0\"></reference>。",
+      "seconds": 25.11
+    },
+    {
+      "question": "观众入场后请勿使用什么？",
+      "edges": [],
+      "documents": 2,
+      "native": [],
+      "route": "检索分支 文档（空计划回退）：SPG 0 条，开放抽取 0 条，0 条去重关系，库 Docsmuseum",
+      "sources": [
+        "notice.pdf · 第1页 · 1",
+        "catalog.md · 正文 · 1"
+      ],
+      "answer": "观众入场后请勿使用闪光灯<reference id=\"chunk:0_0\"></reference>。",
+      "seconds": 19.52
+    },
+    {
+      "question": "澄沙博物馆的馆长是谁？",
+      "edges": [
+        [
+          "澄沙博物馆",
+          "馆长",
+          "温砚秋"
+        ]
+      ],
+      "documents": 3,
+      "native": [
+        [
+          [
+            "澄沙博物馆",
+            "馆长",
+            "温砚秋"
+          ]
+        ]
+      ],
+      "route": "检索分支 SPG、文档（模型选路）：SPG 1 条，开放抽取 0 条，1 条去重关系，库 Docsmuseum",
+      "sources": [
+        "directory.docx · 正文 · 1",
+        "notice.pdf · 第1页 · 1",
+        "catalog.md · 正文 · 1"
+      ],
+      "answer": "根据检索到的馆务资料内部名录显示，**温砚秋**是澄沙博物馆的馆长。需要提示的是，这份资料显示为“虚构演示资料”，因此温砚秋及澄沙博物馆并非真实存在的实体<reference id=\"chunk:0_0\"></reference>。",
+      "seconds": 48.41
+    },
+    {
+      "question": "暮沙博物馆的馆长是谁？",
+      "edges": [],
+      "documents": 3,
+      "native": [],
+      "route": "检索分支 文档（空计划回退）：SPG 0 条，开放抽取 0 条，0 条去重关系，库 Docsmuseum",
+      "sources": [
+        "directory.docx · 正文 · 1",
+        "notice.pdf · 第1页 · 1",
+        "catalog.md · 正文 · 1"
+      ],
+      "answer": "资料不足，无法回答关于暮沙博物馆馆长的问题。",
+      "seconds": 5.37
+    }
+  ]
+}
