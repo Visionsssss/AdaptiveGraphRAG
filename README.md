@@ -12,6 +12,18 @@
 
 ## English
 
+### Recommended hardware
+
+For one user on Linux x86-64 with RC2's default Docker setup, in order of impact. These are recommendations, not tested minimums.
+
+| Priority | Recommended | If resources are limited |
+|---|---|---|
+| 1. RAM | **32 GB** | At 16 GB, other apps may leave too little memory. Swapping can slow queries or the model may fail to load. |
+| 2. CPU | **6 cores / 12 threads**, e.g. Ryzen 5 5600X | Slower CPUs take longer to build graphs and answer questions. Managed Ollama is capped at 3 CPUs. |
+| 3. Storage | **25 GB free on SSD** to start | Allow extra space for documents and indexes. Full disks can interrupt downloads or indexing. |
+
+**GPU optional.** Managed Ollama uses the CPU. For GPU acceleration, [connect an existing GPU-enabled Ollama service](docs/quickstart.en.md).
+
 ### Try the two-document example
 
 **Which port district does the ship dock in?** [The arrival record](examples/welcome/arrival.md) identifies the dock. [The harbor record](examples/welcome/harbor.md) identifies its district. The **harbor** collection lets you check both steps in the graph.
@@ -31,6 +43,18 @@ AdaptiveGraphRAG extends [OpenSPG/KAG](docs/integration.md) with retrieval plann
 [Architecture and screenshots](docs/tour.md) · [Project comparison](docs/compare.md) · [Recorded experiments](benchmarks/README.md) · [Verification](docs/verification.md)
 
 ## 中文
+
+### 推荐配置
+
+适用于 Linux x86-64 单用户、RC2 默认 Docker 部署。按对日常使用的影响从高到低排列，以下为建议值，未实测最低配置。
+
+| 优先级 | 推荐配置 | 配置不足的影响 |
+|---|---|---|
+| 1. 内存 | **32 GB** | 16 GB 机器同时运行其他应用时，可能因频繁使用交换空间而变慢，甚至无法加载模型。 |
+| 2. 处理器 | **6 核 12 线程**，如 Ryzen 5 5600X | 处理器较慢会延长建图和问答时间。托管的 Ollama 最多使用相当于 3 个逻辑核的算力。 |
+| 3. 存储 | **SSD 预留 25 GB 可用空间** | 文档和索引需额外空间。磁盘空间不足时，下载或建库可能中断。 |
+
+**独立显卡可选。** 默认托管模式使用 CPU 推理。如需显卡加速，可[接入已启用 GPU 的本机 Ollama 服务](docs/quickstart.md)。
 
 ### 用两份文档验证一次回答
 
