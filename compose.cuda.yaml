@@ -9,17 +9,17 @@ services:
       - /dev/nvidia-uvm:/dev/nvidia-uvm:rw
     volumes:
       - type: bind
-        source: /usr/lib/x86_64-linux-gnu/libcuda.so.1
+        source: ${AGR_DRIVER_DIR:-/usr/lib/x86_64-linux-gnu}/libcuda.so.1
         target: /usr/lib/x86_64-linux-gnu/libcuda.so.1
         read_only: true
         bind: {create_host_path: false}
       - type: bind
-        source: /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1
+        source: ${AGR_DRIVER_DIR:-/usr/lib/x86_64-linux-gnu}/libnvidia-ml.so.1
         target: /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1
         read_only: true
         bind: {create_host_path: false}
       - type: bind
-        source: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1
+        source: ${AGR_DRIVER_DIR:-/usr/lib/x86_64-linux-gnu}/libnvidia-ptxjitcompiler.so.1
         target: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1
         read_only: true
         bind: {create_host_path: false}

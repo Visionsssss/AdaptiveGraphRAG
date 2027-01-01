@@ -14,7 +14,7 @@ The frozen RC1 and RC2 archives predate this option. Use the new desktop launche
 
 The launcher remembers the policy per instance, including desktop double-clicks. Auto rechecks on each start. Run `./start doctor` to detect a candidate, then `./start status` after startup to see actual model placement. Reopen **模型配置** to refresh the Web view. Idle models can unload. GPU mode covers Ollama inference. OCR, indexing and graph traversal continue to use CPU.
 
-The preferred route is NVIDIA Container Toolkit. If Docker cannot provide GPU 0, compatible native Linux hosts may use the [narrow device mapping](../compose.cuda.yaml) with three read-only driver libraries. The launcher never installs drivers or restarts Docker. Only the model container receives device access. Other vendors and multi-GPU scheduling are untested. A first CUDA load can take longer than CPU startup.
+The preferred route is NVIDIA Container Toolkit. If Docker cannot provide GPU 0, compatible native Linux hosts may use the [narrow device mapping](../compose.cuda.yaml) with three read-only driver libraries from one of `/usr/lib/x86_64-linux-gnu`, `/usr/lib64` or `/usr/lib`. Run `./start devices` for a download-free preview. The launcher never installs drivers or restarts Docker. Only the model container receives device access. Other vendors and multi-GPU scheduling are untested. A first CUDA load can take longer than CPU startup.
 
 For an existing service, start a fresh instance with `./start --ollama http://127.0.0.1:11434 --device auto`. The endpoint owns device selection. Forced modes check the default chat model through `/api/ps` after warmup and fail on unknown or incompatible placement. The launcher never reconfigures or stops the external service. Changing the chat model in the UI does not force a new allocation policy on that service.
 
@@ -30,7 +30,7 @@ For an existing service, start a fresh instance with `./start --ollama http://12
 
 使用 `./start doctor` 检查候选设备。启动后用 `./start status` 或重新打开工作台「模型配置」查看对话和向量模型的实际驻留情况。空闲卸载后可能显示未知。GPU 用于 Ollama 推理，OCR、建索引和图遍历仍使用 CPU。
 
-优先使用 Docker 的 NVIDIA 支持。若不可用，兼容的 Linux 主机可将 0 号显卡、控制与 UVM 设备传给模型容器，并只读挂载三份驱动库。启动器不会安装驱动或重启 Docker。首次加载 CUDA 可能较慢。显存紧张时先结束不需要的显卡任务，或切换到 CPU。其他品牌显卡和多卡调度未验证。
+优先使用 Docker 的 NVIDIA 支持。若不可用，兼容的 Linux 主机可将 0 号显卡、控制与 UVM 设备传给模型容器，并只读挂载三份驱动库。依次检查 `/usr/lib/x86_64-linux-gnu`、`/usr/lib64`、`/usr/lib`，要求三份库位于同一目录。可运行 `./start devices` 预检，无需下载。启动器不会安装驱动或重启 Docker。首次加载 CUDA 可能较慢。显存紧张时先结束不需要的显卡任务，或切换到 CPU。其他品牌显卡和多卡调度未验证。
 
 外部模式首次运行 `./start --ollama http://127.0.0.1:11434 --device auto`。实际设备由已有服务决定。显式指定 gpu 或 cpu 时，启动器在预热后检查默认对话模型的显存占用，不符合或无法确认即提示失败。不会修改或停止已有服务。
 

@@ -30,6 +30,17 @@ class Selection(unittest.TestCase):
                               env=dict(os.environ, mode=mode, device=device, ollama="test",
                                        toolkit=str(toolkit).lower(), native=str(native).lower()))
 
+    def test_driver_search(self):
+        for path in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib", "/tmp"):
+            r = subprocess.run(["bash", "-c", """
+                source deploy/select-device
+                driver_dir_ready() { [[ $1 == "$wanted" ]]; }
+                find_driver_dir && echo "$AGR_DRIVER_DIR"
+            """], cwd=ROOT, text=True, capture_output=True, env=dict(os.environ, wanted=path))
+            self.assertEqual(r.returncode == 0, path != "/tmp")
+            if r.returncode == 0:
+                self.assertEqual(r.stdout.strip(), path)
+
     def test_auto(self):
         for toolkit, native, expected in [(True, True, "gpu"), (False, True, "cuda"),
                                            (False, False, "cpu")]:
@@ -70,6 +81,7 @@ class Selection(unittest.TestCase):
 echo "$*" >> calls
 case "$*" in
   'context inspect'*) echo unix:///test ;;
+  'image inspect'*) exit "${MISSING_IMAGE:-0}" ;;
   *warmup.py\ gpu) exit 1 ;;
   *'network inspect'*) echo true ;;
   *'ps -q --status running') echo example ;;
@@ -78,6 +90,21 @@ esac
             docker.chmod(0o755)
             env = dict(os.environ, AGRAG_INSTANCE="test", PATH=folder+":"+os.environ["PATH"],
                        DOCKER_HOST="unix:///test")
+            before = (state / "configuration").read_bytes()
+            check = subprocess.run([str(root / "start"), "devices"], env=env,
+                                   capture_output=True, text=True)
+            self.assertEqual(check.returncode, 0, check.stderr)
+            self.assertIn("Candidate: gpu", check.stdout)
+            self.assertEqual(before, (state / "configuration").read_bytes())
+            self.assertNotIn(" pull ", (root / "calls").read_text())
+            (root / "calls").write_text("")
+            fresh = subprocess.run([str(root / "start"), "devices"], env=dict(env, MISSING_IMAGE="1"),
+                                   capture_output=True, text=True)
+            self.assertEqual(fresh.returncode, 0, fresh.stderr)
+            self.assertIn("unverified", fresh.stdout)
+            self.assertNotIn("Candidate:", fresh.stdout)
+            self.assertFalse(any(line.startswith(("pull ", "run ")) for line in
+                                 (root / "calls").read_text().splitlines()))
             for dev in ("auto", "gpu", "cpu"):
                 (root / "calls").write_text("")
                 flags = [] if dev == "auto" else ["--device", dev]

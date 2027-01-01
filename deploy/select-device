@@ -1,4 +1,4 @@
-# Sourced by start after checking the pinned Ollama image.
+# Sourced by start for device discovery. Only probe a locally cached image.
 select_device() {
   if [[ $mode == external ]]; then backend=external; return; fi
   backend=cpu
@@ -21,7 +21,23 @@ native_cuda() {
   for path in /dev/nvidia0 /dev/nvidiactl /dev/nvidia-uvm; do
     [[ -c $path ]] || return 1
   done
-  for path in /usr/lib/x86_64-linux-gnu/{libcuda.so.1,libnvidia-ml.so.1,libnvidia-ptxjitcompiler.so.1}; do
+  find_driver_dir
+}
+
+find_driver_dir() {
+  local dir
+  for dir in /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib; do
+    if driver_dir_ready "$dir"; then
+      export AGR_DRIVER_DIR="$dir"
+      return 0
+    fi
+  done
+  return 1
+}
+
+driver_dir_ready() {
+  local path
+  for path in "$1"/{libcuda.so.1,libnvidia-ml.so.1,libnvidia-ptxjitcompiler.so.1}; do
     [[ -f $path && -r $path ]] || return 1
   done
 }

@@ -16,7 +16,47 @@
 | 2. 处理器 | **6 核 12 线程**，如 Ryzen 5 5600X | 处理器较慢会延长建图和问答时间。托管的 Ollama 最多使用相当于 3 个逻辑核的算力。 |
 | 3. 存储 | **SSD 预留 25 GB 可用空间** | 文档和索引需额外空间。磁盘空间不足时，下载或建库可能中断。 |
 
-**独立显卡可选。** 冻结的 RC2 压缩包默认使用 CPU。开发版 `./start --device auto` 优先尝试 NVIDIA GPU 0，失败后回退 CPU。可用 `--device gpu` 强制显卡加速或 `--device cpu` 仅用处理器。[设置与实测](docs/acceleration.md)。
+### GPU 加速（可选）
+
+**开发版首次双击 Start.desktop 或运行 `./start` 即可自动选卡。** 冻结的 RC2 压缩包不含以下设备命令。Linux x86-64 托管版尝试 NVIDIA 0 号卡，不限定 3080 型号。驱动、Ollama 和可用显存共同决定能否加速。自动模式在启动时无法确认对话模型使用显存就回退 CPU。加速范围是模型推理，OCR 和图遍历仍用 CPU。
+
+- 启动前可运行 `./start devices`，无需下载模型。未缓存 Ollama 镜像时，容器支持情况仍待验证。
+- 提问后立即运行 `./start status`，或重新打开「模型配置」。看对应模型的 **GPU 和显存用量**，仅看到候选后端 `gpu` 或 `cuda` 还不能确认加速。部分模型层使用显存也算 GPU 模式。
+- 切换时先等任务结束并运行 `./stop`。再选 `./start --device gpu`（要求对话模型使用显存，失败会报错）、`./start --device cpu` 或 `./start --device auto`。实例记住选择。
+
+<details>
+<summary>NVIDIA 显卡仍走 CPU 时如何配置</summary>
+
+1. 运行 `nvidia-smi`，确认 0 号卡可见且有空闲显存。失败时先按发行版说明安装或更新 NVIDIA 驱动，并核对 [Ollama 支持列表](https://docs.ollama.com/gpu)。
+2. 若自动模式已经用上 GPU，可跳过此步。否则按 [NVIDIA 官方指南](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) 配置软件源并安装 NVIDIA Container Toolkit。以下命令仅适用于已添加官方源的 Ubuntu/Debian、系统级 Docker Engine 和 systemd。**重启 Docker 可能中断其他容器，请安排维护时间。** Rootless Docker 请按官方专节操作。
+
+```bash
+sudo apt-get update
+sudo apt-get install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+```
+
+3. 在项目目录执行 `./stop`，再运行 `./start --device gpu` 和 `./start status`。显存不足可关闭占用显存的程序或切回自动模式。启动器不会自行安装驱动或重启 Docker。
+
+</details>
+
+<details>
+<summary>已有 Ollama，或使用 AMD、Intel 等其他显卡</summary>
+
+托管版不自动配置其他品牌。先按 [Ollama 显卡文档](https://docs.ollama.com/gpu) 确认本机后端支持，再在本机 Ollama 服务运行时执行以下命令。示例使用独立实例和空闲端口 8766，避免改动原实例。
+
+```bash
+ollama pull qwen3.5:9b-q4_K_M
+ollama pull qwen3-embedding:0.6b
+AGRAG_INSTANCE=external ./start --ollama http://127.0.0.1:11434 --port 8766 --device auto
+```
+
+提问后用 `ollama ps` 查看 PROCESSOR 列。设备由已有服务决定，强制模式仅校验结果。以后使用 `AGRAG_INSTANCE=external ./start` 和 `AGRAG_INSTANCE=external ./stop`，停止项目会保留已有 Ollama 服务。
+
+</details>
+
+[加速原理与同题实测](docs/acceleration.md)
 
 ## 第一次使用
 

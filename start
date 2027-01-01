@@ -6,7 +6,7 @@ umask 077
 die() { printf '启动器 / Launcher: %s\n' "$*" >&2; exit 1; }
 usage() {
   cat <<'HELP'
-./start [up|doctor|status|audit|stop] [--device auto|gpu|cpu] [--port 8765] [--offline] [--ocr]
+./start [up|devices|doctor|status|audit|stop] [--device auto|gpu|cpu] [--port 8765] [--offline] [--ocr]
         [--no-browser] [--no-sample] [--no-web]
         [--ollama http://127.0.0.1:11434 | --models /absolute/model/cache]
 Linux x86-64 + Docker Engine and Compose v2. Managed mode downloads missing
@@ -19,7 +19,7 @@ HELP
 action=up device= backend=cpu port= endpoint= cache= offline=0 ocr=0 browse=1 sample=1 web=1
 while (($#)); do
   case "$1" in
-    up|stop|status|audit|doctor) action=$1 ;;
+    up|stop|status|audit|devices|doctor) action=$1 ;;
     --port|--models|--ollama|--device)
       (($# >= 2)) || die "$1 requires an argument"
       case "$1" in
@@ -86,6 +86,31 @@ export AGR_RUNTIME="./$state" AGR_PORT="$port" AGR_CACHE="${cache:-$PWD/$state/m
 echo "AdaptiveGraphRAG · $name · $mode · $action"
 server=$(awk '/image:/{print $2;exit}' compose.patch.yaml)
 ollama=$(awk '/image:/{print $2;exit}' compose.managed.yaml)
+source deploy/select-device
+# Ignore external overrides, including values supplied through Compose .env files.
+export AGR_DRIVER_DIR=/usr/lib/x86_64-linux-gnu
+if [[ $backend == cuda ]]; then find_driver_dir || true; fi
+if [[ $action == devices ]]; then
+  if [[ $mode == external ]]; then
+    echo '已有 Ollama 自行选卡，提问后运行 ollama ps / External service controls placement. Check ollama ps after a query.'
+    exit 0
+  fi
+  if [[ $device != cpu ]]; then
+    if command -v nvidia-smi >/dev/null; then
+      nvidia-smi --query-gpu=index,name,memory.total,memory.free,driver_version --format=csv ||
+        echo '无法读取显卡信息 / nvidia-smi failed'
+    fi
+    if ! docker image inspect "$ollama" >/dev/null 2>&1; then
+      echo '尚未缓存模型服务镜像，容器 GPU 能力待验证 / Image missing. Container GPU support unverified.'
+      echo '运行 ./start --device auto 完成检测 / Run ./start --device auto to verify.'
+      exit 0
+    fi
+  fi
+  select_device
+  echo "Policy: $device · Candidate: $backend"
+  echo '启动后用 ./start status 确认实际显存占用 / Verify placement after startup with ./start status.'
+  exit 0
+fi
 dc() {
   local extra=()
   if [[ $backend == gpu || $backend == cuda ]]; then extra=(-f "compose.$backend.yaml"); fi
@@ -152,7 +177,6 @@ ensure_image() {
 for image in $(awk '/image:/{print $2}' compose.isolated.yaml); do ensure_image "$image"; done
 if [[ $mode == managed ]]; then ensure_image "$ollama"; fi
 ((missing == 0)) || die '请先联网运行 ./start 或导入镜像 / Supply pinned images'
-source deploy/select-device
 select_device
 echo "Policy: $device · Backend: $backend"
 helper() {
