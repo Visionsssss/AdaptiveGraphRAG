@@ -1,6 +1,6 @@
 # AdaptiveGraphRAG
 
-**v0.1.0-rc.2 · 本地候选版**　[English](README.md) · [首次安装](docs/quickstart.md) · [实验报告](benchmarks/report.zh-CN.md) · [安全说明](SECURITY.md) · [更新记录](CHANGELOG.md)
+**v0.1.0-rc.2 · 预发布候选版**　[English](README.md#english) · [图文演示](docs/tour.md) · [项目对比](docs/compare.md) · [首次安装](docs/quickstart.md) · [实验报告](benchmarks/report.zh-CN.md) · [安全说明](SECURITY.md) · [更新记录](CHANGELOG.md)
 
 从本地文档构建知识图谱，用 OpenSPG/KAG 和 Neo4j 5 跟踪跨文档问答的检索路径。工作台同时展示回答、关系方向和原文位置。
 

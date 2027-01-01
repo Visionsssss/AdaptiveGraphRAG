@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="AdaptiveGraphRAG">
+  <rect width="96" height="96" rx="23" fill="#434ee5"/>
+  <path d="M21 69 48 22 75 69H21" fill="none" stroke="white" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="48" cy="22" r="10" fill="white"/>
+  <circle cx="21" cy="69" r="10" fill="white"/>
+  <circle cx="75" cy="69" r="12" fill="#74f3d3" stroke="#434ee5" stroke-width="4"/>
+</svg>

@@ -1,79 +1,70 @@
-# AdaptiveGraphRAG
+# <img src="docs/assets/mark.svg" width="36" alt=""> AdaptiveGraphRAG
 
-**v0.1.0-rc.2 · Local release candidate**　[中文](README.zh-CN.md) · [Setup](docs/quickstart.en.md) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+[English](#english) · [中文](#中文) · [安装指南](docs/quickstart.md) · [Setup](docs/quickstart.en.md) · [Changelog](CHANGELOG.md)
 
-Build a graph from local files and trace how an answer connects two documents. AdaptiveGraphRAG selects retrieval branches in OpenSPG/KAG, checks directed paths in Neo4j 5 and shows the retrieved passages alongside the answer.
+![v0.1.0-rc.2 · Linux x86-64 · Docker Compose v2 · Apache-2.0](docs/assets/status.svg)
 
-![The harbor demo links a ship to a port district through its dock, with both source documents visible](docs/assets/harbor.png)
+**Trace an answer across documents.** Build a local knowledge graph, follow directed relationships and check the passages behind an answer.
 
-## First launch
+**从回答追到原文。** 在本机把文档构建成知识图谱，沿有向关系核对跨文档问题的答案。
 
-On Linux x86-64 with a running local Docker Engine and Compose v2, extract the archive and double-click **Start.desktop** or run `./start` in the extracted directory. It downloads missing images and two models, prepares a sample and requests the [local console](http://127.0.0.1:8765) in your browser. No host Python or Ollama installation is required.
+![AdaptiveGraphRAG · The harbor workbench shows a ship, its dock and the port district with two sources · 港区示例工作台](docs/assets/harbor.png)
 
-In **harbor**, send the first suggested question. Check for 芦湾港区 and both sources. Double-click **Stop.desktop** or run `./stop` to stop and retain your data. Use only on a trusted single-user workstation.
+## English
 
-Already running Ollama? Start with `./start --ollama http://127.0.0.1:11434`. See [installation, model setup, OCR and troubleshooting](docs/quickstart.en.md).
+### Try the two-document example
 
-## From files to answers
+**Which port district does the ship dock in?** [The arrival record](examples/welcome/arrival.md) identifies the dock. [The harbor record](examples/welcome/harbor.md) identifies its district. The **harbor** collection lets you check both steps in the graph.
 
-```mermaid
-flowchart LR
-  A[Files and scans] --> B[Parsing and optional OCR]
-  B --> C[Extraction and embedding]
-  C --> D[(Neo4j graph and chunks)]
-  E[Question] --> F[KAG retrieval planner]
-  D --> F
-  F --> G[Path checks and document retrieval]
-  G --> H[Local answer and sources]
-```
+1. On **Linux x86-64**, start local Docker Engine with Compose v2. Extract the release archive into a writable folder. The Web UI is in Chinese. [English walkthrough with translated controls](docs/quickstart.en.md).
+2. Double-click **Start.desktop** or run `./start`. First use downloads container images and about 7 GB of model weights. The launcher prepares the sample and asks your browser to open the [local console](http://127.0.0.1:8765).
+3. In **harbor**, send **星澜号停靠的码头位于哪个港区？** Look for **星澜号 → 青石码头 → 芦湾港区** and both source files. Double-click **Stop.desktop** or run `./stop` to retain data and stop.
 
-[Integration](docs/integration.md) · [Licensing](docs/licenses.md) · [Release checks](docs/release.md)
+Already running Ollama? On first launch use `./start --ollama http://127.0.0.1:11434` with [both required tags](docs/quickstart.en.md). For scanned PDFs and images, use `./start --ocr`. Keep the unauthenticated console on a trusted single-user machine.
 
-## Local web console
+### Build your own graph
 
-After startup, open http://127.0.0.1:8765 to upload documents, track builds, explore the graph, configure local inference and ask questions with sources. The [Chinese UI guide](docs/web.md) includes an isolated setup and a browser test. This unauthenticated console is for a trusted single-user machine only.
+Import Markdown, PDF or Word DOCX files. Follow extraction and indexing progress, inspect a node, and ask a question. Compare the cited passages with the relationship direction. In the [worked example](docs/tour.md), a registration and an announcement identify the organizer of a sailing competition.
 
-## Build a collection from files
+AdaptiveGraphRAG extends [OpenSPG/KAG](docs/integration.md) with retrieval planning and directed path checks. Neo4j stores graph relationships. Ollama provides local inference. A retrieved passage may support only part of a generated answer.
 
-The [document importer](docs/documents.md) supports UTF-8 Markdown, text and scanned PDFs, raster images and Word .docx paragraphs and tables. It uses local model extraction and records source chunks per directed edge. For the separate legacy CLI only, with the documents instance running, use `deploy/stack import museum examples/museum/*` followed by `deploy/stack inspect museum` and `deploy/stack ask museum '澄沙博物馆的馆长是谁？'`. Set `AGRAG_INSTANCE=documents` in your shell before initialization and keep it exported. For scans and images run `deploy/stack ocr-setup` before startup. [Local CPU OCR](docs/ocr.md) runs inside the isolated stack.
+[Architecture and screenshots](docs/tour.md) · [Project comparison](docs/compare.md) · [Recorded experiments](benchmarks/README.md) · [Verification](docs/verification.md)
 
-## Legacy CLI demo (separate instance)
+## 中文
 
-See the [deployment guide (Chinese)](docs/isolated.md). Requires Linux x86-64, Python 3.10+, Docker Compose v2, a Linux Ollama distribution and cached qwen3.5:9b-q4_K_M and qwen3-embedding:0.6b. From the repository root:
+### 用两份文档验证一次回答
 
-```sh
-deploy/stack init
-deploy/stack check
-deploy/stack pull  # skip if the pinned images are cached
-deploy/stack up
-deploy/stack verify
-deploy/stack stop
-```
+**星澜号停靠的码头位于哪个港区？** [到港记录](examples/welcome/arrival.md)写了船停靠的码头，[港区资料](examples/welcome/harbor.md)写了码头所属的港区。点开工作台中的关系，可以分别核对这两步。
 
-This CLI demo uses a deterministic parser for the supplied operations register, real embeddings, native KAG retrieval and local CPU generation. It publishes no ports. For a custom query use `deploy/stack run '流光采集器安装在哪个机柜？'` while the stack is up. Use `deploy/stack destroy` only to discard this demo's volumes.
+1. 在 **Linux x86-64** 上启动本机 Docker Engine 和 Compose v2，将发布包解压到可写目录。[查看中文安装教程](docs/quickstart.md)。
+2. 双击 **Start.desktop** 或运行 `./start`。首次联网下载镜像和约 7 GB 模型，准备好示例库后会请求打开[本机工作台](http://127.0.0.1:8765)。
+3. 选择 **harbor**，点击并发送上面的问题。核对 **星澜号 → 青石码头 → 芦湾港区** 和两份原文。双击 **Stop.desktop** 或执行 `./stop`，数据会保留。
 
-## Try it offline
+已有 Ollama 时，先按教程准备两个模型，首次运行 `./start --ollama http://127.0.0.1:11434`。扫描 PDF 和图片请用 `./start --ocr`。工作台没有登录功能，仅供可信本机单用户使用。
 
-From the project root, use Python 3.10+ with the standard library to check the recorded evidence and recompute the nine summary rows.
+### 构建自己的知识库
 
-```sh
-python3 benchmarks/check.py
-```
+上传 Markdown、PDF 或 Word DOCX，观察抽取和索引进度。点击节点查看有向关系，提问后对照原文检查答案。[图文演示](docs/tour.md)用报名登记和赛事公告查出比赛主办方。
 
-For the KAG unit suite, use Docker Compose v2 and the pinned server image. The first pull requires registry access. The test container has networking disabled and mounts the patches and tests read-only.
+项目在 [OpenSPG/KAG](docs/integration.md) 上扩展检索分支选择和有向路径核验，使用 Neo4j 存储图关系，由 Ollama 提供本地推理。命中原文并不保证回答中的每句话都有依据。
 
-```sh
-docker compose -f compose.test.yaml pull tests
-docker compose -f compose.test.yaml run --rm --no-deps --pull never tests
-```
+[中文详细说明](README.zh-CN.md) · [架构与截图](docs/tour.md) · [项目对比](docs/compare.md) · [实验报告](benchmarks/report.zh-CN.md) · [验证记录](docs/verification.md)
 
-## What the measurements show
+## Evidence and limits · 实验与局限
 
-| Policy | Runs | Mean pipeline time | Embedding requests | Verified expected edges | Core answer matches |
-|---|---:|---:|---:|---:|---:|
-| Earlier P0-B | 36 | 2.85 s | 120 | 58/58 | 36/36 |
-| Adaptive P0-C | 36 | 1.14 s | 58 | 58/58 | 36/36 |
+| Historical policy / 历史方案 | Runs / 次数 | Mean pipeline time / 平均耗时 | Embedding requests / 向量请求 | Expected edges / 预期边命中 |
+|---|---:|---:|---:|---:|
+| P0-B | 36 | 2.85 s | 120 | 58/58 |
+| P0-C | 36 | 1.14 s | 58 | 58/58 |
 
-These are two passes over 18 synthetic Chinese questions. The document-only ablation also matched 18/18 core targets. The comparison includes generation changes and excludes startup and queueing. It does not establish an accuracy advantage or a speedup over other frameworks. [Data and scoring limitations](benchmarks/README.md).
+Two runs over 18 synthetic Chinese questions. Generation settings also changed. Document-only retrieval matched all 18 core targets. These results cannot establish a general accuracy gain or rank frameworks.
 
-This snapshot targets a specific KAG build. It includes neither a standalone RAG server nor the historical model environment. Review [NOTICE](NOTICE) and [LICENSE](LICENSE) for attribution and licensing.
+以上是 18 道虚构中文问题的两轮历史记录，生成策略也有变化。纯文档组同样命中全部 18 个核心目标。结果不能证明通用准确率提升，也不用于跨项目排名。
+
+## Roadmap · 后续计划
+
+Planned work includes entity disambiguation, alias merging, cross-document relation completion, conflict detection and claim-level provenance. These capabilities remain outside RC2.
+
+[后续计划](docs/post-upload.md)包括实体消歧、同义实体合并、跨文档关系补全、冲突检测和逐条断言溯源。RC2 暂未提供这些能力。
+
+[Contribute / 参与开发](CONTRIBUTING.md) · [Offline checks / 离线检查](docs/checks.md) · [Security / 安全说明](SECURITY.md) · [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [组件说明](docs/licenses.md)
