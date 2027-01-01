@@ -154,3 +154,7 @@ docker compose -f compose.test.yaml run --rm --no-deps --pull never tests
 | [tests](tests/test_graph_planner.py) | 隔离单元测试 |
 
 当前版本依赖固定的 OpenSPG 镜像及其内部接口。接入前请先看[版本和部署边界](docs/integration.md)。代码沿用 [Apache-2.0](LICENSE)，上游来源见 [NOTICE](NOTICE)。
+
+## 后续计划
+
+**复用 Neo4j 规划路径。** 规划器已经从 Neo4j 读取了有向关系。我们计划用同一份图谱快照和同一组问题，对比直接复用选中路径、通过 KAG 原生检索器逐跳核验、仅在必要时核验三种方案。通过统计数据库查询次数、响应耗时、完整路径命中率和回答质量，判断哪些重复查询可以省去。在同一图谱中复查关系，仍无法确认事实是否符合原文。

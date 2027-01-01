@@ -183,7 +183,11 @@ AGRAG_INSTANCE=external ./start --ollama http://127.0.0.1:11434 --port 8766 --de
 
 ## Roadmap · 后续计划
 
+**Reusing Neo4j paths.** The planner already reads directed relationships from Neo4j. We plan to compare three approaches on the same questions and graph snapshot: reuse the selected paths directly, verify every hop through KAG’s native retrievers, or verify only when needed. We’ll measure database calls, latency, complete path matches and answer quality. A second lookup in the same graph cannot establish whether a fact agrees with the source document.
+
 Planned work includes entity disambiguation, alias merging, cross-document relation completion, conflict detection and claim-level provenance. These capabilities remain outside RC3.
+
+**复用 Neo4j 规划路径。** 规划器已经从 Neo4j 读取了有向关系。我们计划用同一份图谱快照和同一组问题，对比直接复用选中路径、通过 KAG 原生检索器逐跳核验、仅在必要时核验三种方案。通过统计数据库查询次数、响应耗时、完整路径命中率和回答质量，判断哪些重复查询可以省去。在同一图谱中复查关系，仍无法确认事实是否符合原文。
 
 [后续计划](docs/post-upload.md)包括实体消歧、同义实体合并、跨文档关系补全、冲突检测和逐条断言溯源。RC3 暂未提供这些能力。
 
