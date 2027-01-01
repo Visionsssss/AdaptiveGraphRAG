@@ -180,16 +180,6 @@ AGRAG_INSTANCE=external ./start --ollama http://127.0.0.1:11434 --port 8766 --de
 
 [中文详细说明](README.zh-CN.md) · [架构与截图](docs/tour.md) · [项目对比](docs/compare.md) · [实验报告](benchmarks/report.zh-CN.md) · [验证记录](docs/verification.md)
 
-## Evidence and limits · 实验与局限
-
-| Historical policy / 历史方案 | Runs / 次数 | Mean pipeline time / 平均耗时 | Embedding requests / 向量请求 | Expected edges / 预期边命中 |
-|---|---:|---:|---:|---:|
-| P0-B | 36 | 2.85 s | 120 | 58/58 |
-| P0-C | 36 | 1.14 s | 58 | 58/58 |
-
-Two runs over 18 synthetic Chinese questions. Generation settings also changed. Document-only retrieval matched all 18 core targets. These results cannot establish a general accuracy gain or rank frameworks.
-
-以上是 18 道虚构中文问题的两轮历史记录，生成策略也有变化。纯文档组同样命中全部 18 个核心目标。结果不能证明通用准确率提升，也不用于跨项目排名。
 
 ## Roadmap · 后续计划
 
