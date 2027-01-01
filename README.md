@@ -22,7 +22,7 @@ For one user on Linux x86-64 with RC2's default Docker setup, in order of impact
 | 2. CPU | **6 cores / 12 threads**, e.g. Ryzen 5 5600X | Slower CPUs take longer to build graphs and answer questions. Managed Ollama is capped at 3 CPUs. |
 | 3. Storage | **25 GB free on SSD** to start | Allow extra space for documents and indexes. Full disks can interrupt downloads or indexing. |
 
-**GPU optional.** Managed Ollama uses the CPU. For GPU acceleration, [connect an existing GPU-enabled Ollama service](docs/quickstart.en.md).
+**GPU optional.** The frozen RC2 archive uses CPU inference by default. In the development checkout, `./start --device auto` tries NVIDIA GPU 0 and falls back to CPU. Choose `--device gpu` to require GPU offload or `--device cpu` to disable it. [Setup and measurements](docs/acceleration.md).
 
 ### Try the two-document example
 
@@ -54,7 +54,7 @@ AdaptiveGraphRAG extends [OpenSPG/KAG](docs/integration.md) with retrieval plann
 | 2. 处理器 | **6 核 12 线程**，如 Ryzen 5 5600X | 处理器较慢会延长建图和问答时间。托管的 Ollama 最多使用相当于 3 个逻辑核的算力。 |
 | 3. 存储 | **SSD 预留 25 GB 可用空间** | 文档和索引需额外空间。磁盘空间不足时，下载或建库可能中断。 |
 
-**独立显卡可选。** 默认托管模式使用 CPU 推理。如需显卡加速，可[接入已启用 GPU 的本机 Ollama 服务](docs/quickstart.md)。
+**独立显卡可选。** 冻结的 RC2 压缩包默认使用 CPU。开发版 `./start --device auto` 优先尝试 NVIDIA GPU 0，失败后回退 CPU。可用 `--device gpu` 强制显卡加速或 `--device cpu` 仅用处理器。[设置与实测](docs/acceleration.md)。
 
 ### 用两份文档验证一次回答
 

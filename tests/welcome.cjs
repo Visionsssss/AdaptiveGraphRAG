@@ -9,6 +9,11 @@ const assert = require("node:assert/strict");
     page.on("pageerror", e => errors.push(e.message));
     await page.goto("http://127.0.0.1:" + Number(process.env.WEB_PORT || 8765));
     await page.waitForSelector("#status.online");
+    if (process.env.REPEAT_SAMPLE === "1") {
+      await page.waitForSelector(".evidence");
+      await page.click("#clear");
+      await page.waitForSelector(".evidence", {state:"detached"});
+    }
     await page.getByText("试试跨文档问答", {exact:true}).waitFor({timeout:60000});
     assert.equal(await page.locator(".node").count(), 3);
     assert.equal(await page.locator("#sources .file").count(), 2);

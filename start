@@ -6,21 +6,24 @@ umask 077
 die() { printf '启动器 / Launcher: %s\n' "$*" >&2; exit 1; }
 usage() {
   cat <<'HELP'
-./start [up|doctor|status|audit|stop] [--port 8765] [--offline] [--ocr]
+./start [up|doctor|status|audit|stop] [--device auto|gpu|cpu] [--port 8765] [--offline] [--ocr]
         [--no-browser] [--no-sample] [--no-web]
         [--ollama http://127.0.0.1:11434 | --models /absolute/model/cache]
 Linux x86-64 + Docker Engine and Compose v2. Managed mode downloads missing
 images and weights. External mode requires both models on a local Ollama.
+Auto prefers NVIDIA and falls back to CPU. GPU requires real offload.
+External Ollama owns device selection. Forced modes check its actual placement.
 默认由 Docker 管理模型。已有本机服务请在首次启动时指定 --ollama。
 HELP
 }
-action=up port= endpoint= cache= offline=0 ocr=0 browse=1 sample=1 web=1
+action=up device= backend=cpu port= endpoint= cache= offline=0 ocr=0 browse=1 sample=1 web=1
 while (($#)); do
   case "$1" in
     up|stop|status|audit|doctor) action=$1 ;;
-    --port|--models|--ollama)
+    --port|--models|--ollama|--device)
       (($# >= 2)) || die "$1 requires an argument"
       case "$1" in
+        --device) device=$2; [[ -n $device ]] || die "Invalid device" ;;
         --port) port=$2 ;;
         --models) cache=$2 ;;
         --ollama) endpoint=$2 ;;
@@ -47,13 +50,18 @@ done
 [[ -z $endpoint || -z $cache ]] || die '--models and --ollama cannot be combined'
 if [[ -f "$state/configuration" ]]; then
   mapfile -t saved < "$state/configuration"
-  [[ ${#saved[@]} == 3 ]] || die 'Invalid instance configuration'
+  [[ ${#saved[@]} == 3 || ${#saved[@]} == 5 ]] || die 'Invalid instance configuration'
   [[ -z $endpoint || $endpoint == "${saved[1]}" ]] && [[ -z $cache || $cache == "${saved[2]}" ]] ||
     die '该实例已绑定其他模型源，请换 AGRAG_INSTANCE / Choose a new instance name'
   port=${port:-${saved[0]}}
   endpoint=${saved[1]}
   cache=${saved[2]}
+  device=${device:-${saved[3]:-auto}}
+  backend=${saved[4]:-cpu}
 fi
+device=${device:-auto}
+[[ $device =~ ^(auto|gpu|cpu)$ ]] || die 'Invalid device: auto, gpu, cpu'
+[[ $backend =~ ^(cpu|gpu|cuda|external)$ ]] || die 'Invalid device backend'
 port=${port:-8765}
 valid_port() { [[ $1 =~ ^[1-9][0-9]{0,4}$ ]] && (( $1 <= 65535 )); }
 valid_port "$port" || die 'Invalid Web port'
@@ -62,7 +70,7 @@ if [[ -n $endpoint ]]; then
   [[ $endpoint =~ ^http://127\.0\.0\.1:([1-9][0-9]{0,4})$ ]] || die 'Use http://127.0.0.1:PORT'
   export AGR_ENDPOINT=${BASH_REMATCH[1]}
   valid_port "$AGR_ENDPOINT" && [[ $AGR_ENDPOINT != "$port" ]] || die 'Invalid or conflicting Ollama port'
-  mode=external
+  mode=external; backend=external
 fi
 [[ $cache != *$'\n'* && $cache != *:* && $cache != *','* ]] || die 'Invalid cache path'
 command -v docker >/dev/null || die '请安装 Docker Engine 和 Compose v2 / Docker required'
@@ -79,7 +87,9 @@ echo "AdaptiveGraphRAG · $name · $mode · $action"
 server=$(awk '/image:/{print $2;exit}' compose.patch.yaml)
 ollama=$(awk '/image:/{print $2;exit}' compose.managed.yaml)
 dc() {
-  docker compose --env-file "$state/stack.env" -p "$project" -f compose.desktop.yaml -f "compose.$mode.yaml" "$@"
+  local extra=()
+  if [[ $backend == gpu || $backend == cuda ]]; then extra=(-f "compose.$backend.yaml"); fi
+  docker compose --env-file "$state/stack.env" -p "$project" -f compose.desktop.yaml -f "compose.$mode.yaml" "${extra[@]}" "$@"
 }
 load_project() {
   local header
@@ -96,7 +106,7 @@ audit() {
   if [[ -n $(dc ps -q --status running console) ]]; then console=1; fi
   docker inspect "${ids[@]}" | docker run -i --rm --pull never --network none \
     --cap-drop ALL --read-only --cpus 1 --memory 200m -v "$PWD/deploy:/demo:ro" \
-    --entrypoint python3 "$server" -B /demo/desktop_audit.py "$project" "$mode" "$port" "$console"
+    --entrypoint python3 "$server" -B /demo/desktop_audit.py "$project" "$mode" "$port" "$console" "$backend"
 }
 if [[ $action == audit ]]; then
   load_project
@@ -111,7 +121,13 @@ if [[ $action == stop || $action == status ]]; then
     flock -n 9 || die '启动尚未完成，请稍后重试 / Wait for startup before stopping'
     dc stop
     echo '已停止本实例，数据保留 / Stopped this instance. Data retained.'
-  else dc ps -a; fi
+  else
+    echo "Policy: $device · Backend: $backend"
+    dc ps -a
+    if [[ -n $(dc ps -q --status running server) ]]; then
+      dc exec -T server python3 /demo/accelerator.py || echo 'Model status unavailable'
+    fi
+  fi
   exit 0
 fi
 if [[ -n $cache ]]; then
@@ -136,6 +152,9 @@ ensure_image() {
 for image in $(awk '/image:/{print $2}' compose.isolated.yaml); do ensure_image "$image"; done
 if [[ $mode == managed ]]; then ensure_image "$ollama"; fi
 ((missing == 0)) || die '请先联网运行 ./start 或导入镜像 / Supply pinned images'
+source deploy/select-device
+select_device
+echo "Policy: $device · Backend: $backend"
 helper() {
   local network=$1
   shift
@@ -169,8 +188,11 @@ if [[ ! -s $state/stack.env ]]; then
   helper none -v "$PWD/$state:/config" "$server" deploy/init.py
 fi
 load_project
-printf '%s\n' "$port" "$endpoint" "$cache" > "$state/configuration.tmp"
-mv "$state/configuration.tmp" "$state/configuration"
+save_configuration() {
+  printf '%s\n' "$port" "$endpoint" "$cache" "$device" "$backend" > "$state/configuration.tmp"
+  mv "$state/configuration.tmp" "$state/configuration"
+}
+save_configuration
 dc config -q
 if ((ocr)) && [[ ! -d $state/packages/rapidocr_onnxruntime ]]; then
   net=bridge; flags=()
@@ -178,9 +200,23 @@ if ((ocr)) && [[ ! -d $state/packages/rapidocr_onnxruntime ]]; then
   helper "$net" -v "$PWD/$state:/config" "$server" deploy/ocr_setup.py /config --in-container "${flags[@]}"
 fi
 echo '正在启动隔离服务 / Starting isolated services…'
-dc up -d --pull never --wait --wait-timeout 300 server
-echo '验证模型 / Checking local inference…'
-dc exec -T server python3 /demo/warmup.py
+start_models() {
+  local expected=$backend
+  if [[ $mode == external ]]; then expected=$device; elif [[ $backend == cuda ]]; then expected=gpu; fi
+  dc up -d --pull never --wait --wait-timeout 300 server || return 1
+  echo "验证模型 / Checking local inference ($expected)…"
+  dc exec -T server python3 /demo/warmup.py "$expected"
+}
+if ! start_models; then
+  if [[ $device == auto && ( $backend == gpu || $backend == cuda ) ]]; then
+    echo 'GPU 启动或推理检查失败，重试 CPU / Retrying on CPU' >&2
+    backend=cpu
+    save_configuration
+    start_models || die 'CPU startup failed'
+  else
+    die "Startup or inference verification failed ($device). Check ./start status and ./stop."
+  fi
+fi
 if ((sample)); then
   echo '准备示例库 / Preparing harbor…'
   dc run --rm --no-deps --pull never -T --entrypoint python3 console /demo/console_task.py import harbor \

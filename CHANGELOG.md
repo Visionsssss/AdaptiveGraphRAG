@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Select automatic, NVIDIA GPU or CPU inference for managed Ollama. Check actual model placement after warmup and in the Web console.
+- Existing loopback Ollama servers retain control of their devices. [Setup and measurements](docs/acceleration.md).
+
 ## v0.1.0-rc.2 · 2027-01-01
 
 - Launch the Linux console and inference stack in Docker with managed Ollama, a read-only model cache or an existing local service.

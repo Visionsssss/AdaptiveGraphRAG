@@ -39,6 +39,10 @@ ollama pull qwen3-embedding:0.6b
 
 模型来源和端口按实例保存。以后双击沿用默认实例的配置。要试另一种来源，先停止原实例，再用新名字，如 `AGRAG_INSTANCE=second ./start --port 8766`。停止它用 `AGRAG_INSTANCE=second ./stop`。不同实例的库互相独立。
 
+### 开发版推理设备（冻结的 RC2 不含此选项）
+
+托管实例默认 `./start --device auto`，优先尝试 NVIDIA GPU 0。要求使用显卡请运行 `./start --device gpu`，仅使用 CPU 请运行 `./start --device cpu`。等任务结束，执行 `./stop` 后再切换。选项按实例保存，之后双击启动沿用。已有 Ollama 自行管理设备，强制模式只校验加载结果。[设备状态、故障排查和性能实测](acceleration.md)。
+
 ## 3. 验证回答并导入自己的文件
 
 1. 打开终端显示的网址（默认 [本机工作台](http://127.0.0.1:8765)）。选择 harbor，点击「星澜号停靠的码头位于哪个港区？」并发送。预期经青石码头找到芦湾港区。查看回答下方的两份来源。

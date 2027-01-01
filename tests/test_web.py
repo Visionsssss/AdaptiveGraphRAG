@@ -34,6 +34,18 @@ class WebTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 web.validate_config({**config, **change}, inventory)
 
+    def test_device_visibility(self):
+        import accelerator
+        inventory = {"chats": ["chat"], "embedding": "embed"}
+        rows = [{"name": "unrelated", "size_vram": 12}, {"name": "chat", "size_vram": 2**21},
+                {"name": "embed", "size_vram": 0}]
+        with patch.object(web, "DESKTOP", True), patch.object(web, "INVENTORY", inventory, create=True):
+            with patch.object(accelerator, "loaded", return_value=rows):
+                self.assertEqual(web.dispatch("device", {}), {
+                    "chat": {"device": "gpu", "mib": 2}, "embed": {"device": "cpu", "mib": 0}})
+            with patch.object(accelerator, "loaded", side_effect=OSError()):
+                self.assertEqual(web.dispatch("device", {}), {})
+
     def test_busy(self):
         with patch.dict(web.JOB, status="running"):
             with self.assertRaisesRegex(ValueError, "正在运行"):

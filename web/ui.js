@@ -296,6 +296,20 @@ $("settings").onclick=()=>{
   $("degree").value=$("temperature").value=state.config.temperature;
   $("ocr").textContent=state.ocr?"本地 OCR 已安装":"本地 OCR 未安装";
   $("model").showModal();
+  $("residency").textContent="正在读取推理设备…";
+  const describe=(devices,name)=>{
+    const row=devices[name];
+    if(!row?.device)return "未加载或状态未知";
+    return row.device==="gpu" ? "GPU · 显存 "+row.mib+" MiB" : "CPU";
+  };
+  const showDevices=devices=>{
+    $("chatModel").onchange=()=>{
+      $("residency").textContent="对话："+describe(devices,$("chatModel").value)+
+        "　向量："+describe(devices,state.embedding);
+    };
+    $("chatModel").onchange();
+  };
+  api("device").then(showDevices).catch(()=>showDevices({}));
 };
 $("temperature").oninput=e=>$("degree").value=e.target.value;
 $("modelForm").onsubmit=async e=>{

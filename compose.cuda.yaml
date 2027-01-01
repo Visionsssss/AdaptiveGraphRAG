@@ -1,0 +1,25 @@
+# Native Linux x86-64 driver layout when Docker has no NVIDIA runtime.
+services:
+  models:
+    environment:
+      CUDA_VISIBLE_DEVICES: "0"
+    devices:
+      - /dev/nvidia0:/dev/nvidia0:rw
+      - /dev/nvidiactl:/dev/nvidiactl:rw
+      - /dev/nvidia-uvm:/dev/nvidia-uvm:rw
+    volumes:
+      - type: bind
+        source: /usr/lib/x86_64-linux-gnu/libcuda.so.1
+        target: /usr/lib/x86_64-linux-gnu/libcuda.so.1
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1
+        target: /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1
+        target: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1
+        read_only: true
+        bind: {create_host_path: false}

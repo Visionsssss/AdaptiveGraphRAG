@@ -56,8 +56,9 @@
 <dialog id="model">
  <form id="modelForm">
   <div class="row"><h2>模型配置</h2><button type="button" class="close" aria-label="关闭">×</button></div>
-  <p>仅使用当前隔离实例内的 Ollama 模型。保存后对下一次任务生效。</p>
+  <p>使用当前实例连接的 Ollama。保存后对下一次任务生效。</p>
   <label>对话与抽取模型<select id="chatModel"></select></label>
+  <small id="residency" aria-live="polite"></small>
   <label>向量模型<input id="embedding" readonly></label><small>固定为 1024 维，保持已有索引兼容。</small>
   <label>关系抽取温度 <output id="degree"></output><input id="temperature" type="range" min="0" max="1" step=".1"></label>
   <label>图谱最大检索深度<select id="hops"></select></label>

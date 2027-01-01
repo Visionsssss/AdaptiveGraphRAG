@@ -1,0 +1,27 @@
+# Sourced by start after checking the pinned Ollama image.
+select_device() {
+  if [[ $mode == external ]]; then backend=external; return; fi
+  backend=cpu
+  if [[ $device == cpu ]]; then return; fi
+  if docker run --rm --pull never --network none --cap-drop ALL --security-opt no-new-privileges \
+      --cpus 1 --memory 128m --gpus device=0 --entrypoint /bin/sh "$ollama" \
+      -c 'test -c /dev/nvidia0 && test -c /dev/nvidiactl' >/dev/null 2>&1; then
+    backend=gpu
+  elif native_cuda; then
+    backend=cuda
+  elif [[ $device == gpu ]]; then
+    die 'GPU 不可用，请检查 NVIDIA 驱动与 Docker GPU 支持 / GPU required but unavailable'
+  else
+    echo '未检测到可用 NVIDIA 设备，使用 CPU / Using CPU'
+  fi
+}
+
+native_cuda() {
+  local path
+  for path in /dev/nvidia0 /dev/nvidiactl /dev/nvidia-uvm; do
+    [[ -c $path ]] || return 1
+  done
+  for path in /usr/lib/x86_64-linux-gnu/{libcuda.so.1,libnvidia-ml.so.1,libnvidia-ptxjitcompiler.so.1}; do
+    [[ -f $path && -r $path ]] || return 1
+  done
+}

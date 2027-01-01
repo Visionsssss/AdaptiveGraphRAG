@@ -1,4 +1,4 @@
-"""Check the RC2 Docker boundary using inspect data streamed by the launcher."""
+"""Check the desktop Docker boundary using inspect data streamed by the launcher."""
 import json
 import sys
 
@@ -8,7 +8,25 @@ def require(ok, msg):
         raise SystemExit(msg)
 
 
-def check(items, project, mode, port, web):
+def check_devices(host, name, mode, backend):
+    devices = host["Devices"] or []
+    requests = host["DeviceRequests"] or []
+    require(not host["Privileged"], name + ": privileged")
+    if name == "models" and mode == "managed" and backend == "cuda":
+        allowed = {"/dev/nvidia0", "/dev/nvidiactl", "/dev/nvidia-uvm"}
+        require(not requests and len(devices) == len(allowed) and
+                {d["PathOnHost"] for d in devices} == allowed and
+                all(d["PathOnHost"] == d["PathInContainer"] and d["CgroupPermissions"] == "rw"
+                    for d in devices), "Unexpected CUDA device mapping")
+    elif name == "models" and mode == "managed" and backend == "gpu":
+        require(not devices and len(requests) == 1 and requests[0]["Driver"] == "nvidia" and
+                requests[0]["DeviceIDs"] == ["0"] and requests[0]["Capabilities"] == [["gpu"]],
+                "Unexpected GPU reservation")
+    else:
+        require(not devices and not requests, name + ": unexpected device")
+
+
+def check(items, project, mode, port, web, backend):
     expected = {"server", "models", "mysql", "minio", "neo4j"}
     if mode == "external":
         expected.add("connector")
@@ -23,7 +41,7 @@ def check(items, project, mode, port, web):
         seen.add(name)
         host = info["HostConfig"]
         require(info["State"]["Running"] and host["Memory"] and host["NanoCpus"], name + ": resources")
-        require(not host["Privileged"] and not host["Devices"] and not host["DeviceRequests"], name + ": privilege")
+        check_devices(host, name, mode, backend)
         nets = {project + "_default"}
         if name == "console":
             nets.add(project + "_ui")
@@ -46,4 +64,4 @@ def check(items, project, mode, port, web):
 
 
 if __name__ == "__main__":
-    check(json.load(sys.stdin), *sys.argv[1:4], sys.argv[4] == "1")
+    check(json.load(sys.stdin), *sys.argv[1:4], sys.argv[4] == "1", sys.argv[5])

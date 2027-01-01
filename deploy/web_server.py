@@ -108,6 +108,20 @@ def worker(action, key, data, config):
 
 def dispatch(action, data):
     global CONFIG
+    if action == "device":
+        if not DESKTOP:
+            return {}
+        from accelerator import loaded, placement
+        try:
+            rows = loaded()
+            result = {}
+            for name in [*INVENTORY["chats"], INVENTORY["embedding"]]:
+                kind, size = placement(rows, name)
+                if size is not None:
+                    result[name] = {"device": kind, "mib": size // 2**20}
+            return result
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            return {}
     if action == "state":
         with LOCK:
             return {**INVENTORY, "config": CONFIG, "job": JOB.copy()}

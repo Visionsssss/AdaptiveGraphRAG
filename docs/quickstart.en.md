@@ -39,6 +39,10 @@ Only an HTTP service at 127.0.0.1 is accepted. Adjust the port as needed. Keep O
 
 The default instance remembers its source and port for future double-clicks. To try a different source, stop the original and create a separate instance, for example `AGRAG_INSTANCE=second ./start --port 8766`. Stop that instance with `AGRAG_INSTANCE=second ./stop`. Collections are separate.
 
+### Inference device in the development checkout (after RC2)
+
+Managed instances default to `./start --device auto` and try NVIDIA GPU 0 first. Run `./start --device gpu` to require offload or `./start --device cpu` to force CPU. Finish active jobs and run `./stop` before switching. The choice persists for desktop launches. Existing Ollama servers control their own hardware. Forced modes validate their reported placement. [Details and measurements](acceleration.md).
+
 ## Get a sourced answer
 
 1. Open the printed URL (default [local console](http://127.0.0.1:8765)). The UI is in Chinese. Select **harbor** and send the first suggested question, 星澜号停靠的码头位于哪个港区？ Follow the ship through 青石码头 to 芦湾港区 and inspect the two sources.
