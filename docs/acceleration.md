@@ -2,7 +2,7 @@
 
 [Home / 首页](../README.md) · [Setup](quickstart.en.md) · [安装](quickstart.md)
 
-## Linux x86-64 · Development checkout
+## Linux x86-64 · RC3
 
 The frozen RC1 and RC2 archives predate this option. Use the new desktop launcher in a separate directory. Finish active tasks and run `./stop` before changing modes. Choose **one** command.
 
@@ -20,7 +20,7 @@ For an existing service, start a fresh instance with `./start --ollama http://12
 
 ## 中文说明
 
-此功能仅适用于 RC2 之后的开发版。请在单独目录运行。首次启动或双击默认自动选择，之后记住该实例的选择。切换前等任务完成并执行 `./stop`，再任选一项。
+自 RC3 起支持推理设备选择。请在单独目录运行。首次启动或双击默认自动选择，之后记住该实例的选择。切换前等任务完成并执行 `./stop`，再任选一项。
 
 | 命令 | 托管模式的行为 |
 |---|---|

@@ -2,7 +2,7 @@
 
 [English](#english) · [中文](#中文) · [安装指南](docs/quickstart.md) · [Setup](docs/quickstart.en.md) · [Changelog](CHANGELOG.md)
 
-![v0.1.0-rc.2 · Linux x86-64 · Docker Compose v2 · Apache-2.0](docs/assets/status.svg)
+![v0.1.0-rc.3 · Linux x86-64 · Docker Compose v2 · Apache-2.0](docs/assets/status.svg)
 
 **Trace an answer across documents.** Build a local knowledge graph, follow directed relationships and check the passages behind an answer.
 
@@ -12,9 +12,13 @@
 
 ## English
 
+[Download RC3 and SHA256SUMS](https://github.com/Visionsssss/AdaptiveGraphRAG/releases/tag/v0.1.0-rc.3) · [What changed](CHANGELOG.md)
+
+Extract RC3 into a new folder. Keep older installations and their data separate. There is no automatic migration.
+
 ### Recommended hardware
 
-For one user on Linux x86-64 with RC2's default Docker setup, in order of impact. These are recommendations, not tested minimums.
+For one user on Linux x86-64 with RC3's default Docker setup, in order of impact. These are recommendations, not tested minimums.
 
 | Priority | Recommended | If resources are limited |
 |---|---|---|
@@ -24,7 +28,7 @@ For one user on Linux x86-64 with RC2's default Docker setup, in order of impact
 
 ### Optional GPU acceleration
 
-**In the development checkout, double-click Start.desktop or run `./start` for automatic selection on first use.** The frozen RC2 archive lacks these device commands. Managed Linux x86-64 tries NVIDIA GPU 0 regardless of model. Driver support, Ollama compatibility and free VRAM matter. Auto retries on CPU if it cannot verify chat model offload at startup. Acceleration covers model inference. OCR and graph traversal still use the CPU.
+**In RC3, double-click Start.desktop or run `./start` for automatic selection on first use.** The frozen RC2 archive lacks these device commands. Managed Linux x86-64 tries NVIDIA GPU 0 regardless of model. Driver support, Ollama compatibility and free VRAM matter. Auto retries on CPU if it cannot verify chat model offload at startup. Acceleration covers model inference. OCR and graph traversal still use the CPU.
 
 - Run `./start devices` before setup without downloading models. Container support remains unverified until the Ollama image is cached.
 - Immediately after a question, run `./start status` or reopen 模型配置. Look for **GPU and VRAM usage per model**. A candidate backend of `gpu` or `cuda` alone is inconclusive. Partial offload counts.
@@ -84,9 +88,13 @@ AdaptiveGraphRAG extends [OpenSPG/KAG](docs/integration.md) with retrieval plann
 
 ## 中文
 
+[下载 RC3 和 SHA256SUMS](https://github.com/Visionsssss/AdaptiveGraphRAG/releases/tag/v0.1.0-rc.3) · [版本更新说明](CHANGELOG.md)
+
+请将 RC3 解压到新目录，保留旧版目录和数据。此版本不会自动迁移知识库。
+
 ### 推荐配置
 
-适用于 Linux x86-64 单用户、RC2 默认 Docker 部署。按对日常使用的影响从高到低排列，以下为建议值，未实测最低配置。
+适用于 Linux x86-64 单用户、RC3 默认 Docker 部署。按对日常使用的影响从高到低排列，以下为建议值，未实测最低配置。
 
 | 优先级 | 推荐配置 | 配置不足的影响 |
 |---|---|---|
@@ -96,7 +104,7 @@ AdaptiveGraphRAG extends [OpenSPG/KAG](docs/integration.md) with retrieval plann
 
 ### GPU 加速（可选）
 
-**开发版首次双击 Start.desktop 或运行 `./start` 即可自动选卡。** 冻结的 RC2 压缩包不含以下设备命令。Linux x86-64 托管版尝试 NVIDIA 0 号卡，不限定 3080 型号。驱动、Ollama 和可用显存共同决定能否加速。自动模式在启动时无法确认对话模型使用显存就回退 CPU。加速范围是模型推理，OCR 和图遍历仍用 CPU。
+**RC3 首次双击 Start.desktop 或运行 `./start` 即可自动选卡。** 冻结的 RC2 压缩包不含以下设备命令。Linux x86-64 托管版尝试 NVIDIA 0 号卡，不限定 3080 型号。驱动、Ollama 和可用显存共同决定能否加速。自动模式在启动时无法确认对话模型使用显存就回退 CPU。加速范围是模型推理，OCR 和图遍历仍用 CPU。
 
 - 启动前可运行 `./start devices`，无需下载模型。未缓存 Ollama 镜像时，容器支持情况仍待验证。
 - 提问后立即运行 `./start status`，或重新打开「模型配置」。看对应模型的 **GPU 和显存用量**，仅看到候选后端 `gpu` 或 `cuda` 还不能确认加速。部分模型层使用显存也算 GPU 模式。
@@ -167,8 +175,8 @@ Two runs over 18 synthetic Chinese questions. Generation settings also changed. 
 
 ## Roadmap · 后续计划
 
-Planned work includes entity disambiguation, alias merging, cross-document relation completion, conflict detection and claim-level provenance. These capabilities remain outside RC2.
+Planned work includes entity disambiguation, alias merging, cross-document relation completion, conflict detection and claim-level provenance. These capabilities remain outside RC3.
 
-[后续计划](docs/post-upload.md)包括实体消歧、同义实体合并、跨文档关系补全、冲突检测和逐条断言溯源。RC2 暂未提供这些能力。
+[后续计划](docs/post-upload.md)包括实体消歧、同义实体合并、跨文档关系补全、冲突检测和逐条断言溯源。RC3 暂未提供这些能力。
 
 [Contribute / 参与开发](CONTRIBUTING.md) · [Offline checks / 离线检查](docs/checks.md) · [Security / 安全说明](SECURITY.md) · [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [组件说明](docs/licenses.md)

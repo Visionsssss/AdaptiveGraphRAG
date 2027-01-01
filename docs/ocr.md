@@ -1,6 +1,6 @@
 # 本地 OCR 部署与验证
 
-> RC2 桌面版请按[首次安装](quickstart.md)操作，使用 `./start` 或 `./start --ocr`。本文的 deploy/stack 命令仅用于旧版独立实例。桌面版的设置和原始文件包保存在工作台专属卷中。
+> RC3 桌面版请按[首次安装](quickstart.md)操作，使用 `./start` 或 `./start --ocr`。本文的 deploy/stack 命令仅用于旧版独立实例。桌面版的设置和原始文件包保存在工作台专属卷中。
 
 扫描页和图片使用 RapidOCR、PP-OCRv4 与 ONNX Runtime 在 CPU 上识别。PDFium 渲染没有文字层的页面。识别后的文字进入已有的分块、模型抽取、向量化、原生图检索和问答流程。无需外部 OCR API。
 

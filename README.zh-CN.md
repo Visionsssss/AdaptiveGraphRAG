@@ -1,14 +1,18 @@
 # AdaptiveGraphRAG
 
-**v0.1.0-rc.2 · 预发布候选版**　[English](README.md#english) · [图文演示](docs/tour.md) · [项目对比](docs/compare.md) · [首次安装](docs/quickstart.md) · [实验报告](benchmarks/report.zh-CN.md) · [安全说明](SECURITY.md) · [更新记录](CHANGELOG.md)
+**v0.1.0-rc.3 · 预发布候选版**　[English](README.md#english) · [图文演示](docs/tour.md) · [项目对比](docs/compare.md) · [首次安装](docs/quickstart.md) · [实验报告](benchmarks/report.zh-CN.md) · [安全说明](SECURITY.md) · [更新记录](CHANGELOG.md)
 
 从本地文档构建知识图谱，用 OpenSPG/KAG 和 Neo4j 5 跟踪跨文档问答的检索路径。工作台同时展示回答、关系方向和原文位置。
 
 ![两份文档通过青石码头关联，回答指向芦湾港区](docs/assets/harbor.png)
 
+[下载 RC3 和 SHA256SUMS](https://github.com/Visionsssss/AdaptiveGraphRAG/releases/tag/v0.1.0-rc.3) · [版本更新说明](CHANGELOG.md)
+
+请将 RC3 解压到新目录，保留旧版目录和数据。此版本不会自动迁移知识库。
+
 ## 推荐配置
 
-适用于 Linux x86-64 单用户、RC2 默认 Docker 部署。按对日常使用的影响从高到低排列，以下为建议值，未实测最低配置。
+适用于 Linux x86-64 单用户、RC3 默认 Docker 部署。按对日常使用的影响从高到低排列，以下为建议值，未实测最低配置。
 
 | 优先级 | 推荐配置 | 配置不足的影响 |
 |---|---|---|
@@ -18,7 +22,7 @@
 
 ### GPU 加速（可选）
 
-**开发版首次双击 Start.desktop 或运行 `./start` 即可自动选卡。** 冻结的 RC2 压缩包不含以下设备命令。Linux x86-64 托管版尝试 NVIDIA 0 号卡，不限定 3080 型号。驱动、Ollama 和可用显存共同决定能否加速。自动模式在启动时无法确认对话模型使用显存就回退 CPU。加速范围是模型推理，OCR 和图遍历仍用 CPU。
+**RC3 首次双击 Start.desktop 或运行 `./start` 即可自动选卡。** 冻结的 RC2 压缩包不含以下设备命令。Linux x86-64 托管版尝试 NVIDIA 0 号卡，不限定 3080 型号。驱动、Ollama 和可用显存共同决定能否加速。自动模式在启动时无法确认对话模型使用显存就回退 CPU。加速范围是模型推理，OCR 和图遍历仍用 CPU。
 
 - 启动前可运行 `./start devices`，无需下载模型。未缓存 Ollama 镜像时，容器支持情况仍待验证。
 - 提问后立即运行 `./start status`，或重新打开「模型配置」。看对应模型的 **GPU 和显存用量**，仅看到候选后端 `gpu` 或 `cuda` 还不能确认加速。部分模型层使用显存也算 GPU 模式。

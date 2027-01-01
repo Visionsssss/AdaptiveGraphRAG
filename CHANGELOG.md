@@ -1,9 +1,24 @@
 # Changelog
 
-## Unreleased
+## v0.1.0-rc.3 · 2027-01-01
 
-- Select automatic, NVIDIA GPU or CPU inference for managed Ollama. Check actual model placement after warmup and in the Web console.
-- Existing loopback Ollama servers retain control of their devices. [Setup and measurements](docs/acceleration.md).
+### GPU auto-detection and deployment compatibility
+
+- On Linux x86-64, double-click **Start.desktop** or run `./start`. Managed Ollama tries NVIDIA GPU 0 and falls back to CPU if chat offload cannot be verified at startup. The launcher also checks common Linux driver library directories when Docker's NVIDIA runtime is unavailable.
+- Choose `./start --device auto`, `./start --device gpu` or `./start --device cpu`. The instance remembers your choice. GPU mode requires at least partial chat model offload. Existing local Ollama services retain device control.
+- **Before startup** run `./start devices` without downloading model weights. A missing Ollama image leaves container support unverified.
+- **After a question** run `./start status` or reopen the model settings to check the actual device and VRAM used by each loaded model.
+- Extract RC3 into a new directory. Keep RC1 and RC2 data separate. No automatic migration. Only the RTX 3080 was tested on physical hardware. Managed mode does not configure AMD or Intel GPUs.
+
+### GPU 自动加速与部署兼容性优化
+
+- Linux x86-64 用户首次双击 **Start.desktop** 或运行 `./start`，托管 Ollama 优先尝试 NVIDIA 0 号卡。启动时无法确认对话模型使用显存则自动回退 CPU。Docker 缺少 NVIDIA 运行时时，启动器还会检查常见 Linux 驱动库目录。
+- 可选 `./start --device auto`、`./start --device gpu`、`./start --device cpu`。按实例保存选择。GPU 模式要求对话模型至少部分使用显存。接入已有本机 Ollama 时由该服务决定设备。
+- **启动前**运行 `./start devices` 检查显卡，无需下载模型。若尚未缓存 Ollama 镜像，容器能否使用显卡仍待确认。
+- **提问后**立即运行 `./start status` 或重新打开「模型配置」，查看已加载模型实际使用的设备及显存。
+- 将 RC3 解压到新目录，保留 RC1、RC2 目录及数据。不会自动迁移知识库。实机验证使用 RTX 3080，托管模式暂不自动配置 AMD 或 Intel 显卡。
+
+[Setup and measurements · 配置与实测](docs/acceleration.md)
 
 ## v0.1.0-rc.2 · 2027-01-01
 

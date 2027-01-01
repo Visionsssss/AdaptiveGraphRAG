@@ -1,4 +1,4 @@
-# Linux installation and usage · RC2
+# Linux installation and usage · RC3
 
 [中文](quickstart.md) · [Security](../SECURITY.md)
 
@@ -39,7 +39,9 @@ Only an HTTP service at 127.0.0.1 is accepted. Adjust the port as needed. Keep O
 
 The default instance remembers its source and port for future double-clicks. To try a different source, stop the original and create a separate instance, for example `AGRAG_INSTANCE=second ./start --port 8766`. Stop that instance with `AGRAG_INSTANCE=second ./stop`. Collections are separate.
 
-### Inference device in the development checkout (after RC2)
+### Inference device in RC3
+
+Run `./start devices` before startup without downloading models. After a question, run `./start status` to see actual device and VRAM usage per loaded model.
 
 Managed instances default to `./start --device auto` and try NVIDIA GPU 0 first. Run `./start --device gpu` to require offload or `./start --device cpu` to force CPU. Finish active jobs and run `./stop` before switching. The choice persists for desktop launches. Existing Ollama servers control their own hardware. Forced modes validate their reported placement. [Details and measurements](acceleration.md).
 
@@ -51,7 +53,7 @@ Managed instances default to `./start --device auto` and try NVIDIA GPU 0 first.
 
 ## Stop, restart and troubleshoot
 
-Wait for active tasks to finish. Double-click **Stop.desktop** or run `./stop`. Closing the browser leaves the stack running. Keep the .runtime directory and Docker volumes private and intact. Start again from the same directory. Keep RC1 in its original folder and extract RC2 separately. There is no automatic data migration. The older launcher remains available as `./start-legacy`.
+Wait for active tasks to finish. Double-click **Stop.desktop** or run `./stop`. Closing the browser leaves the stack running. Keep the .runtime directory and Docker volumes private and intact. Start again from the same directory. Keep RC1 and RC2 in their original folders and extract RC3 separately. There is no automatic data migration. The older launcher remains available as `./start-legacy`.
 
 | Symptom | Action |
 |---|---|

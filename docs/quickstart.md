@@ -1,4 +1,4 @@
-# Linux 安装与使用 · RC2
+# Linux 安装与使用 · RC3
 
 [English](quickstart.en.md) · [工作台操作](web.md) · [安全说明](../SECURITY.md)
 
@@ -39,7 +39,9 @@ ollama pull qwen3-embedding:0.6b
 
 模型来源和端口按实例保存。以后双击沿用默认实例的配置。要试另一种来源，先停止原实例，再用新名字，如 `AGRAG_INSTANCE=second ./start --port 8766`。停止它用 `AGRAG_INSTANCE=second ./stop`。不同实例的库互相独立。
 
-### 开发版推理设备（冻结的 RC2 不含此选项）
+### RC3 推理设备
+
+启动前运行 `./start devices` 检查显卡，无需下载模型。提问后立即运行 `./start status` 查看已加载模型实际使用的设备及显存。
 
 托管实例默认 `./start --device auto`，优先尝试 NVIDIA GPU 0。要求使用显卡请运行 `./start --device gpu`，仅使用 CPU 请运行 `./start --device cpu`。等任务结束，执行 `./stop` 后再切换。选项按实例保存，之后双击启动沿用。已有 Ollama 自行管理设备，强制模式只校验加载结果。[设备状态、故障排查和性能实测](acceleration.md)。
 
@@ -51,7 +53,7 @@ ollama pull qwen3-embedding:0.6b
 
 ## 4. 停止、重启和排错
 
-双击 **Stop.desktop** 或执行 `./stop`。关闭浏览器不会停止后台服务。等待任务完成再停止。保留解压目录下的 .runtime 和 Docker 数据卷，重启用同一入口。不要公开配置、上传内容或日志。RC1 用户保留原目录与数据，另解压 RC2，两个版本分开使用。没有自动数据迁移。旧命令入口为 `./start-legacy`。
+双击 **Stop.desktop** 或执行 `./stop`。关闭浏览器不会停止后台服务。等待任务完成再停止。保留解压目录下的 .runtime 和 Docker 数据卷，重启用同一入口。不要公开配置、上传内容或日志。保留 RC1 和 RC2 原目录与数据，将 RC3 解压到新目录。没有自动数据迁移。旧命令入口为 `./start-legacy`。
 
 | 情况 | 操作 |
 |---|---|
