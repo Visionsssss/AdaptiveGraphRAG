@@ -7,3 +7,8 @@ The OpenSPG integration adapts the KAG pipeline, executor, extraction,
 reporting, identity routing and pipeline configuration. The original
 copyright and license headers are retained where present.
 This project is independent of the upstream maintainers.
+
+The synthetic exhibit announcement (examples/museum/notice.pdf) embeds a
+subset of Droid Sans Fallback, version 1.00c. The font was subset for PDF
+embedding. Digitized data copyright Google Corporation © 2006.
+Licensed under the Apache License, Version 2.0. See LICENSE.

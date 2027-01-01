@@ -1,6 +1,6 @@
 # 候选版许可与分发范围
 
-本次核对范围为 v0.1.0-rc.2 的源码、示例、截图和实验记录。以下信息用于识别来源及待确认事项，不构成法律意见或再分发授权。
+本次核对范围为 v0.1.0-rc.2 的源码、示例、实验记录及其后 main 分支的首发图文材料。以下信息用于识别来源及待确认事项，不构成法律意见或再分发授权。
 
 ## 随仓库提供
 
@@ -13,9 +13,11 @@
 | knowledge_unit_extractor.py、kag_model_hybrid_executor.py、kag_static_pipeline.py、self_cognition_pipeline.py | 保留 OpenSPG Authors 2023 版权及 Apache 许可头 |
 | open_spg_reporter.py、kag_thinker.yaml | 原文件头无独立许可标记，已在 NOTICE 中说明来源 |
 
-该构建的 Python 包元数据未声明 License 字段，但安装包实际包含 `openspg_kag-0.8.0.20250703.2020.dist-info/licenses/LICENSE`。从固定镜像读取该文件后与仓库 LICENSE 比较，两者仅相差开头一个空行，正文均为 Apache-2.0。包发行清单中未发现独立 NOTICE。未确认构建对应的精确源码提交。公开前仍应确认其他适用声明和权利链。
+该构建的 Python 包元数据未声明 License 字段，但安装包实际包含 `openspg_kag-0.8.0.20250703.2020.dist-info/licenses/LICENSE`。从固定镜像读取该文件后与仓库 LICENSE 比较，两者仅相差开头一个空行，正文均为 Apache-2.0。包发行清单中未发现独立 NOTICE。本次以实际构建包为依据，未定位到精确的上游源码提交。
 
-示例为虚构业务资料，工作台截图仅展示 harbor 示例。实验记录为整理后的指标和案例。未经权利人确认，不应将本清单视为对原创代码、样例、嵌入字体、截图或数据的权属保证。
+示例为虚构业务资料，工作台截图展示港区和帆船赛两个合成案例。实验记录为整理后的指标和案例。项目维护者确认有权公开自行开发的代码、示例、截图及整理后的实验数据。第三方内容仍遵循各自声明。
+
+[巡展公告](../examples/museum/notice.pdf) 内嵌 Droid Sans Fallback 1.00c 子集。字体名称表记录 Google Corporation 2006 版权和 Apache-2.0 许可。将复合字形引用归一后，88 个不同的非空字形均与 fonts-droid-fallback 中的 DroidSansFallbackFull.ttf 匹配。字体已为 PDF 嵌入裁取，署名见 [NOTICE](../NOTICE)。冻结候选归档保留原版 NOTICE 和字体内部声明，另备补充署名文件。
 
 ## 由使用者另行取得
 
